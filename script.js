@@ -56,7 +56,7 @@ const CUBE_CONFIG = {
     name: 'Christmas offer',
     tag: 'Christmas', // the short label on the "−10% Christmas" tag
     percent: 10,
-    from: '2026-12-01',
+    from: '2026-11-30',
     to: '2026-12-10'
   },
 
