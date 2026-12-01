@@ -1,16 +1,13 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-season="christmas">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="utf-8">
-  <!-- Only this site's own files may load, with one exception: the hero's particle library
-       is fetched from jsDelivr, so script-src names that host. The <script> tag that loads it
-       carries an integrity hash, so a changed file is refused rather than run.
-       The inline theme script below is allowed by its sha256 hash: if you change it, Chrome's
-       console prints the new hash to paste here. connect-src lists the two form services
-       script.js can send enquiries to ('self' also covers the live speed and security checks,
-       which only ever ask this site). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-DzH0VmQFu+CEtQMYlTFZGCCVv+K+IidqICmOBBJ8zO4='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com https://formspree.io; form-action 'self'; base-uri 'self'; object-src 'none'">
+  <!-- Only this site's own files may load, with one exception: jsDelivr (pinned and
+       integrity-checked) for GSAP and the hero particle field. The inline theme script
+       below is allowed by its sha256 hash. -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com https://formspree.io; form-action 'self'; base-uri 'self'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- SEO: the title and description are what Google shows in its results. Keep the title
@@ -19,7 +16,7 @@
   <meta name="description"
     content="Web design in Colombo, Sri Lanka. Websites from LKR 40,000 with free hosting and a domain. Business sites with WhatsApp ordering from LKR 70,000.">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#0c0d10">
+  <meta name="theme-color" content="#080808">
   <!-- SEO: the site's public address. Search for "www.cobwebz.lk" across the project
        (every page, robots.txt, sitemap.xml) and replace it when the domain changes. -->
   <link rel="canonical" href="https://www.cobwebz.lk/">
@@ -43,13 +40,11 @@
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <!-- Dark is the default (<html data-theme="dark">). This switches to light before the first
-       paint only for visitors who have chosen light with the theme button, so they never see a
-       dark flash. It also marks JavaScript as on and sets data-season="christmas" through December
-       (Sri Lanka time), or on any day with ?christmas in the address (the end of style.css).
-       Keep it on one line: its hash in the Content-Security-Policy above must match. -->
-  <script>document.documentElement.classList.add('js');var r=document.documentElement;if(new Date(Date.now()+198e5).getUTCMonth()===11||/[?&]christmas\b/.test(location.search))r.dataset.season='christmas';try{if(localStorage.getItem('theme')==='light'){r.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#f0f1f3'}}catch(e){}</script>
+  <!-- Dark is the default (<html data-theme="dark">). Switches to light before first paint only
+       for visitors who chose light with the theme toggle. -->
+  <script>document.documentElement.classList.add('js');</script>
 
+  <link rel="preload" href="fonts/plus-jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="variables.css">
   <link rel="stylesheet" href="style.css">
@@ -253,7 +248,6 @@
       <a href="#overview" class="site-header__brand" aria-label="CobWebZ — back to top">
         <span class="site-header__mark">
           <img src="assets/logo-mark.png" alt="" class="site-header__brand-logo" width="24" height="24">
-          <img src="assets/xmas-hat.svg" alt="" class="xmas-hat xmas-hat--mark" width="146" height="128" loading="lazy">
         </span>
         <span class="site-header__brand-name">CobWebZ</span>
       </a>
@@ -262,7 +256,6 @@
       <nav class="site-nav" aria-label="Main navigation">
         <ul class="site-nav__list">
           <li><a href="#about" class="site-nav__link" data-nav>About</a></li>
-          <li><a href="#services" class="site-nav__link" data-nav>Services</a></li>
           <li><a href="#work" class="site-nav__link" data-nav>Work</a></li>
           <li><a href="#pricing" class="site-nav__link" data-nav>Pricing</a></li>
           <li><a href="#contact" class="site-nav__link" data-nav>Contact</a></li>
@@ -284,17 +277,12 @@
           <nav class="menu__panel" id="site-menu" aria-label="Primary" hidden data-menu>
             <ul>
               <li><a href="#about" data-nav>About</a></li>
-              <li><a href="#services" data-nav>Services</a></li>
               <li><a href="#work" data-nav>Work</a></li>
               <li><a href="#pricing" data-nav>Pricing</a></li>
               <li><a href="#contact" data-nav>Contact</a></li>
             </ul>
             <!-- On phones the header keeps only the menu button; these stand in for the two beside it -->
             <div class="menu__extras">
-              <button type="button" class="menu__theme" role="switch" aria-checked="false" data-theme-toggle>
-                <span>Dark mode</span>
-                <span class="menu__switch" aria-hidden="true"></span>
-              </button>
               <a href="work.html" class="menu__cta">
                 <span>Explore more</span>
                 <span class="site-header__cta-arrow" aria-hidden="true">
@@ -308,20 +296,7 @@
           </nav>
         </div>
 
-        <button type="button" class="site-header__icon-btn theme-btn" aria-label="Toggle color theme" data-theme-toggle>
-          <svg class="theme-icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path
-              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-          </svg>
-          <svg class="theme-icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-          </svg>
-        </button>
-
-        <a href="work.html" class="site-header__cta-btn" data-magnetic data-spider-button>
+        <a href="work.html" class="site-header__cta-btn" data-magnetic>
           <span>Explore more</span>
           <span class="site-header__cta-arrow" aria-hidden="true">
             <svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -335,260 +310,94 @@
   </header>
 
   <main id="main">
-    <!-- Decoration, and nothing else: a faint network of dots that join up as they drift
-         (tsParticles, started by initHeroField() in script.js) and five glass spheres that
-         float on CSS keyframes. It is fixed to the screen and sits under every section, and
-         it roams the whole page: every section pulls the spheres into a new arrangement as
-         it goes by (initHeroScroll). The whole layer is hidden from screen readers,
-         takes no pointer events and is never above anything, so every word and button stays
-         readable and clickable. Without script, or with reduced motion asked for, it is
-         either absent or simply still. -->
-    <div class="hero-field" aria-hidden="true">
-      <div class="hero-field__net" id="hero-particles"></div>
-      <span class="hero-field__orb"></span>
-      <span class="hero-field__orb"></span>
-      <span class="hero-field__orb"></span>
-      <span class="hero-field__orb"></span>
-      <span class="hero-field__orb"></span>
+    <div class="hero-field is-live" aria-hidden="true">
+      <div class="hero-field__wash"></div>
     </div>
 
     <!-- ============ HERO ============ -->
-    <!-- The name appears once in the heading's text. initHeroBrand() (script.js) draws the
-         big letters as decoration over it, so screen readers, search engines and
-         copy-paste all get "CobWebZ" a single time. The letters sharpen into focus once on
-         load (Focus Reveal, adapted from Originkit). Kept minimal on purpose: the
-         name, one quiet line and two buttons. Behind all of it sits .hero-field,
-         the drifting background, which stays on screen while this text lifts away and fades
-         (initHeroScroll in script.js). -->
     <section class="hero hero--home" id="overview" aria-labelledby="hero-title">
-
+      <canvas class="hero__fluid" data-plume-canvas aria-hidden="true"></canvas>
       <div class="container-cube hero__inner">
-        <!-- Shown only while CUBE_CONFIG.offer (script.js) is running: a link down to the offer -->
-        <a href="#offer" class="offer-pill offer-pill--hero" data-offer-banner="short" hidden><svg class="offer-pill__gift" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M216,72H180.92c.39-.33.79-.65,1.17-1A29.53,29.53,0,0,0,192,49.57,32.62,32.62,0,0,0,158.44,16,29.53,29.53,0,0,0,137,25.91a54.94,54.94,0,0,0-9,14.48,54.94,54.94,0,0,0-9-14.48A29.53,29.53,0,0,0,97.56,16,32.62,32.62,0,0,0,64,49.57,29.53,29.53,0,0,0,73.91,71c.38.33.78.65,1.17,1H40A16,16,0,0,0,24,88v32a16,16,0,0,0,16,16v64a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V136a16,16,0,0,0,16-16V88A16,16,0,0,0,216,72ZM149,36.51a13.69,13.69,0,0,1,10-4.5h.49A16.62,16.62,0,0,1,176,49.08a13.69,13.69,0,0,1-4.5,10c-9.49,8.4-25.24,11.36-35,12.4C137.7,60.89,141,45.5,149,36.51Zm-64.09.36A16.63,16.63,0,0,1,96.59,32h.49a13.69,13.69,0,0,1,10,4.5c8.39,9.48,11.35,25.2,12.39,34.92-9.72-1-25.44-4-34.92-12.39a13.69,13.69,0,0,1-4.5-10A16.6,16.6,0,0,1,84.87,36.87ZM40,88h80v32H40Zm16,48h64v64H56Zm144,64H136V136h64Zm16-80H136V88h80v32Z"/></svg><span data-offer-text></span><span class="offer-pill__arrow"
-            aria-hidden="true">→</span></a>
-        <h1 id="hero-title" class="hero__title">
-          <span class="hero__brand" data-hero-brand>CobWebZ</span>
-          <span class="hero__tagline" data-split-words>We build the web <span class="accent">and keep it
-              running.</span></span>
-        </h1>
-        <div class="hero__actions" data-hero-step>
-          <a href="#contact" class="btn btn--primary btn--lg">Start a project <span
-              aria-hidden="true">→</span></a>
-          <a href="#estimate" class="btn btn--ghost btn--lg">Estimate your price</a>
+        <div class="hero__stage">
+          <p class="badge hero__eyebrow" data-hero-step data-scramble><span class="badge__dot" aria-hidden="true"></span>Studio · Colombo</p>
+          <h1 id="hero-title" class="hero__title">
+            <span class="hero__brand" data-hero-brand>CobWebZ</span>
+            <span class="hero__line-one" data-split-words>We build the web</span>
+            <span class="hero__line-two" data-split-words>and keep it <span class="hero__accent">running.</span></span>
+          </h1>
+          <div class="hero__cta-row" data-hero-step>
+            <a href="#contact" class="btn btn--split btn--lg btn--sheen" data-magnetic><span class="btn__pill">Start a project</span><span class="btn__orb" aria-hidden="true">↗</span></a>
+            <a href="work.html" class="btn btn--glass btn--lg">Explore our work</a>
+          </div>
         </div>
       </div>
-
       <a href="#about" class="scroll-cue" aria-label="Scroll to About us"><i aria-hidden="true"></i></a>
     </section>
 
     <!-- ============ ABOUT ============ -->
-    <!-- As this section scrolls past, the statement lights up word by word out of faint
-         ghost text, a band of the brand glow sweeping along it (data-scroll-lit, scrubbed
-         by GSAP ScrollTrigger in initHeroScroll), and the spider mark spins its web on --p,
-         which script.js sets on .about__body. Once it has
-         landed the spider can be dragged and its web plucked (initSpiderMark); its back legs
-         are web threads. -->
     <section class="section about" id="about" aria-labelledby="about-title">
       <div class="container-cube">
-        <h2 id="about-title" class="sr-only">About CobWebZ</h2>
-
-        <div class="about__body" data-scrub>
-          <p class="about__statement" data-scroll-lit>At CobWebZ, we design and build fast, secure, search-ready
-            websites for businesses in Sri Lanka and beyond. We pair clean, custom design with careful front-end
-            engineering, so every site loads quickly, grows with you and holds your audience's attention.</p>
-          <div class="about__mark" data-spider>
-            <svg class="spider" viewBox="0 0 775 490" aria-hidden="true">
-              <path class="spider__thread" pathLength="1"
-                d="M30 25 C55 30 84 60 95 100 L172 380 C182 416 200 462 236 462" />
-              <path class="spider__thread" pathLength="1"
-                d="M745 25 C720 30 691 60 680 100 L603 380 C593 416 575 462 539 462" />
-              <path class="spider__thread spider__arm" pathLength="1"
-                d="M236 462 C254 462 268 420 282 362 C288 338 312 306 346 290" />
-              <path class="spider__thread spider__arm" pathLength="1"
-                d="M539 462 C521 462 507 420 493 362 C487 338 463 306 429 290" />
-              <g class="spider__bug">
-                <circle class="spider__hit" cx="387.5" cy="281" r="120" />
-                <path class="spider__leg" pathLength="1" style="--o: 352px 254px; --s: 9deg; --i: 0"
-                  d="M352 254 C322 240 308 205 316 170 C320 155 326 145 332 138" />
-                <path class="spider__leg" pathLength="1" style="--o: 423px 254px; --s: -9deg; --i: 1"
-                  d="M423 254 C453 240 467 205 459 170 C455 155 449 145 443 138" />
-                <path class="spider__leg" pathLength="1" style="--o: 346px 280px; --s: -9deg; --i: 2"
-                  d="M346 280 C315 272 285 255 278 228 C274 212 271 200 270 188" />
-                <path class="spider__leg" pathLength="1" style="--o: 429px 280px; --s: 9deg; --i: 3"
-                  d="M429 280 C460 272 490 255 497 228 C501 212 504 200 505 188" />
-                <path class="spider__leg" pathLength="1" style="--o: 352px 318px; --s: 9deg; --i: 4"
-                  d="M352 318 C335 328 326 345 327 368 C328 388 334 400 342 410" />
-                <path class="spider__leg" pathLength="1" style="--o: 423px 318px; --s: -9deg; --i: 5"
-                  d="M423 318 C440 328 449 345 448 368 C447 388 441 400 433 410" />
-                <path class="spider__body" fill-rule="evenodd"
-                  d="M347 244 A40 40 0 0 1 427 244 L427 318 A40 40 0 0 1 347 318 ZM373 249 A14 20 0 1 0 401 249 A14 20 0 1 0 373 249 ZM374 318 A13 15 0 1 0 400 318 A13 15 0 1 0 374 318 Z" />
-                <!-- Its Santa hat, December only (style.css, "Christmas season") -->
-                <image class="xmas-hat spider__hat" href="assets/xmas-hat.svg" x="334" y="100" width="146" height="128" />
-              </g>
-            </svg>
-            <p class="about__hint" aria-hidden="true">Drag the spider</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ OUR SERVICES ============ -->
-    <!-- ============ CHRISTMAS OFFER ============ -->
-    <!-- Shown only while CUBE_CONFIG.offer (script.js) is running. initOffer() writes the
-         percentage, dates, WhatsApp link and days left from that config, so next year's offer
-         needs no edits here. Laid out like the campaign posts; the hanging baubles are CSS
-         (style.css, "The Christmas offer section"). Each bauble's sizes: --x/--size/--len on
-         wide screens, the -sm versions on phones. -->
-    <section class="section offer" id="offer" aria-labelledby="offer-title" data-offer-section hidden>
-      <div class="container-cube">
-        <div class="offer-panel reveal">
-          <div class="offer-panel__baubles" aria-hidden="true">
-            <span class="bauble bauble--blue"
-              style="--x-lg: 6%; --size-lg: 70px; --len-lg: 70px; --x-sm: 6%; --size-sm: 44px; --len-sm: 30px; --t: 7s; --d: -2s"><i></i></span>
-            <span class="bauble bauble--pearl"
-              style="--x-lg: 30%; --size-lg: 170px; --len-lg: 110px; --x-sm: 34%; --size-sm: 92px; --len-sm: 46px; --t: 9s; --d: -5s"><i></i></span>
-            <span class="bauble bauble--rose"
-              style="--x-lg: 72%; --size-lg: 112px; --len-lg: 250px; --x-sm: 76%; --size-sm: 56px; --len-sm: 96px; --t: 8s"><i></i></span>
-            <span class="bauble bauble--red"
-              style="--x-lg: 56%; --size-lg: 58px; --len-lg: 40px; --x-sm: 22%; --size-sm: 34px; --len-sm: 70px; --t: 6.5s; --d: -3s"><i></i></span>
-            <span class="bauble bauble--green"
-              style="--x-lg: 90%; --size-lg: 64px; --len-lg: 120px; --x-sm: 60%; --size-sm: 38px; --len-sm: 20px; --t: 7.5s; --d: -1s"><i></i></span>
-          </div>
-          <div class="offer-panel__body">
-            <p class="badge"><span class="badge__dot" aria-hidden="true"></span><span data-offer-badge>Christmas offer</span></p>
-            <h2 id="offer-title" class="offer-panel__title">
-              <span class="offer-panel__big"><span data-offer-percent>10</span><span class="offer-panel__pct">%</span></span>
-              <span class="offer-panel__line">off your new website.</span>
-            </h2>
-            <p class="offer-panel__lead" data-offer-lead></p>
-            <p class="offer-panel__note">It covers one-time work: your website package, extra pages and one-time add-ons.
-              Every project still starts with a short call and a fixed, written quote.</p>
-            <div class="offer-panel__actions">
-              <a href="#contact" class="btn btn--primary btn--lg" data-offer-whatsapp>Start a project <span
-                  aria-hidden="true">→</span></a>
-              <a href="#estimate" class="btn btn--ghost btn--lg">Build your estimate</a>
+        <div class="about__body">
+          <header class="about__bar reveal">
+            <div class="about__head">
+              <p class="badge"><span class="badge__dot" aria-hidden="true"></span>Studio</p>
+              <h2 id="about-title" class="about__heading">Built <span class="accent">in Colombo.</span></h2>
             </div>
-          </div>
-          <div class="xmas-scene xmas-scene--offer xmas-deco" aria-hidden="true"><img src="assets/gift-green.svg" alt="" class="xmas-scene__gift xmas-scene__gift--small" loading="lazy"><img src="assets/xmas-tree.svg" alt="" class="xmas-scene__tree" loading="lazy"><img src="assets/gift-red.svg" alt="" class="xmas-scene__gift" loading="lazy"><img src="assets/xmas-tree.svg" alt="" class="xmas-scene__tree xmas-scene__tree--small" loading="lazy"><img src="assets/gift-pearl.svg" alt="" class="xmas-scene__gift" loading="lazy"></div>
-          <div class="offer-panel__foot">
-            <span class="offer-panel__left"><span class="badge__dot" aria-hidden="true"></span><span
-                data-offer-countdown></span></span>
-            <span data-offer-ends></span>
-          </div>
+            <ul class="about__facts" aria-label="Studio profile">
+              <li><span class="about__fact-label">Focus</span><span class="about__fact-value">Design &amp; Engineering</span></li>
+              <li><span class="about__fact-label">Reach</span><span class="about__fact-value">Sri Lanka &rarr; Worldwide</span></li>
+            </ul>
+          </header>
+
+          <p class="about__statement" data-reveal-text>At CobWebZ, we design and build <strong class="about__key">fast, secure, search-ready websites</strong> for businesses in Sri Lanka and beyond. We pair <strong class="about__key">clean, custom design</strong> with <strong class="about__key">careful front-end engineering</strong>, so every site loads quickly, grows with you and holds your audience's attention.</p>
+
+          <footer class="about__foot reveal">
+            <p class="about__sub">Independent web studio pairing sharp visual systems with resilient production infrastructure.</p>
+            <a href="work.html" class="about__cta"><span>Explore our work</span><span class="about__cta-orb"
+                aria-hidden="true">→</span></a>
+          </footer>
         </div>
       </div>
     </section>
 
-    <section class="section services" id="services" aria-labelledby="services-title">
+    <!-- ============ TECH STACK ============ -->
+    <!-- Two rows that drift in opposite directions and react to scrolling. List each tool once:
+         script.js repeats the items to fill the row. -->
+    <section class="section stack" id="stack" aria-labelledby="stack-title">
       <div class="container-cube">
-        <header class="section-head services__head reveal">
-          <p class="badge"><span class="badge__dot" aria-hidden="true"></span>Services</p>
-          <h2 id="services-title" class="h-section" data-split-words>The capabilities you've <span class="accent">been
-              seeking.</span></h2>
+        <header class="section-head reveal">
+          <h2 id="stack-title" class="h-section" data-split-words>From first commit <span class="accent">to
+              production.</span></h2>
         </header>
+      </div>
 
-        <!-- The four services hang on a web. Scrolling through the section moves from one to the
-             next (on wide screens the section holds still until all four have shown); each change
-             walks the spider round the web to it and shows its panel. Drawn by initServices(). -->
-        <div class="services__stage reveal" data-services>
-          <div class="services__web">
-            <svg class="services__silk" viewBox="-300 -300 600 600" aria-hidden="true" data-services-silk></svg>
-            <p class="services__count" aria-hidden="true"><span data-services-count>01</span></p>
-            <div class="services__nodes" role="tablist" aria-label="Our services">
-              <button type="button" class="services__node is-active" role="tab" id="service-tab-0"
-                aria-controls="service-0" aria-selected="true" data-service-tab style="--a: -60deg">
-                <span class="services__dot" aria-hidden="true"></span>
-                <span class="services__label"><span class="services__num">01</span>Build</span>
-              </button>
-              <button type="button" class="services__node" role="tab" id="service-tab-1" aria-controls="service-1"
-                aria-selected="false" tabindex="-1" data-service-tab style="--a: 30deg">
-                <span class="services__dot" aria-hidden="true"></span>
-                <span class="services__label"><span class="services__num">02</span>Design</span>
-              </button>
-              <button type="button" class="services__node services__node--left" role="tab" id="service-tab-2"
-                aria-controls="service-2" aria-selected="false" tabindex="-1" data-service-tab style="--a: 120deg">
-                <span class="services__dot" aria-hidden="true"></span>
-                <span class="services__label"><span class="services__num">03</span>Optimize</span>
-              </button>
-              <button type="button" class="services__node services__node--left" role="tab" id="service-tab-3"
-                aria-controls="service-3" aria-selected="false" tabindex="-1" data-service-tab style="--a: 210deg">
-                <span class="services__dot" aria-hidden="true"></span>
-                <span class="services__label"><span class="services__num">04</span>Protect</span>
-              </button>
-            </div>
-            <span class="services__spider" aria-hidden="true" data-services-spider></span>
-          </div>
-
-          <div class="services__panels">
-            <div class="services__item is-active" id="service-0" role="tabpanel" aria-labelledby="service-tab-0">
-              <svg class="services__icon" viewBox="0 0 48 48" aria-hidden="true">
-                <path pathLength="1" d="M17 14 7 24l10 10" />
-                <path pathLength="1" d="m31 14 10 10-10 10" />
-                <path pathLength="1" d="M27 9 21 39" />
-              </svg>
-              <p class="services__meta">Web development</p>
-              <h3 class="services__title">Build</h3>
-              <p class="services__lead">Full-stack &amp; static sites</p>
-              <p class="services__text">We build fast static websites and full-stack web applications around how your
-                business actually works.</p>
-              <ul class="services__list">
-                <li>Static sites &amp; landing pages</li>
-                <li>Full-stack apps in Python, Django or PHP</li>
-                <li>REST APIs &amp; admin dashboards</li>
-              </ul>
-            </div>
-            <div class="services__item" id="service-1" role="tabpanel" aria-labelledby="service-tab-1">
-              <svg class="services__icon" viewBox="0 0 48 48" aria-hidden="true">
-                <path pathLength="1" d="M24 6 35 26 24 42 13 26Z" />
-                <path pathLength="1" d="M24 6v17" />
-                <circle pathLength="1" cx="24" cy="27" r="3.5" />
-              </svg>
-              <p class="services__meta">UI / UX design</p>
-              <h3 class="services__title">Design</h3>
-              <p class="services__lead">High-contrast, minimal interfaces</p>
-              <p class="services__text">We design clear, minimal interfaces that work on every screen and make the next
-                step obvious for your visitors.</p>
-              <ul class="services__list">
-                <li>Interface design for web &amp; mobile</li>
-                <li>Design systems &amp; clickable prototypes</li>
-                <li>Responsive, accessible layouts</li>
-              </ul>
-            </div>
-            <div class="services__item" id="service-2" role="tabpanel" aria-labelledby="service-tab-2">
-              <svg class="services__icon" viewBox="0 0 48 48" aria-hidden="true">
-                <path pathLength="1" d="M9 34a16 16 0 1 1 30 0" />
-                <path pathLength="1" d="m24 30 9-11" />
-                <path pathLength="1" d="M24 14v3M13.4 18.4l2.1 2.1M34.6 18.4l-2.1 2.1" />
-              </svg>
-              <p class="services__meta">Web optimization</p>
-              <h3 class="services__title">Optimize</h3>
-              <p class="services__lead">Speed you can measure</p>
-              <p class="services__text">We tune code, images and delivery for quick loads and good Core Web Vitals, and
-                set every page up to be found in search.</p>
-              <ul class="services__list">
-                <li>Core Web Vitals &amp; Lighthouse tuning</li>
-                <li>Technical SEO</li>
-                <li>Image &amp; asset optimisation</li>
-              </ul>
-            </div>
-            <div class="services__item" id="service-3" role="tabpanel" aria-labelledby="service-tab-3">
-              <svg class="services__icon" viewBox="0 0 48 48" aria-hidden="true">
-                <path pathLength="1" d="M24 6 38 12v12c0 9-7 15-14 18-7-3-14-9-14-18V12Z" />
-                <path pathLength="1" d="m18 24 4 4 8-8" />
-              </svg>
-              <p class="services__meta">Web security</p>
-              <h3 class="services__title">Protect</h3>
-              <p class="services__lead">Security-first architecture</p>
-              <p class="services__text">We deploy on hardened, modern infrastructure and keep it patched, monitored and
-                backed up, so problems are caught early.</p>
-              <ul class="services__list">
-                <li>Docker &amp; Cloudflare deployment</li>
-                <li>Security &amp; vulnerability scanning</li>
-                <li>Monitoring, backups &amp; patching</li>
-              </ul>
-            </div>
-          </div>
-        </div>
+      <div class="marquee" data-marquee>
+        <ul class="marquee__track" aria-label="Build">
+          <li>HTML &amp; CSS</li>
+          <li>JavaScript</li>
+          <li>Tailwind CSS</li>
+          <li>Python</li>
+          <li>Django</li>
+          <li>PHP</li>
+          <li>MySQL</li>
+          <li>REST APIs</li>
+          <li>GSAP</li>
+          <li>SEO</li>
+        </ul>
+      </div>
+      <div class="marquee" data-marquee="reverse">
+        <ul class="marquee__track" aria-label="Deploy and run">
+          <li>Docker</li>
+          <li>Docker Swarm</li>
+          <li>Nginx</li>
+          <li>Apache</li>
+          <li>Cloudflare</li>
+          <li>Linux servers</li>
+          <li>SSL / TLS</li>
+          <li>Vulnerability scanning</li>
+          <li>Monitoring</li>
+          <li>Backups</li>
+        </ul>
       </div>
     </section>
 
@@ -609,13 +418,15 @@
 
         <!-- Each card opens its case study. work.html lists all seven concept sites. -->
         <div class="card-container reveal" data-stagger>
-          <a href="work/vela-one.html" class="work-card" data-cursor="Read" data-tilt>
-            <span class="work-card__media" data-preview>
-              <img class="work-card__scroll" src="assets/work/vela-one-scroll.webp" alt="Full-page screenshot of the Vela One headphones launch site" width="760" height="4497"
+          <a href="work/vela-one.html" class="work-card" data-tilt>
+            <span class="work-card__media" data-preview data-cursor="Read">
+              <img class="work-card__scroll" src="assets/work/vela-one-scroll.webp"
+                alt="Full-page screenshot of the Vela One headphones launch site" width="760" height="4497"
                 loading="lazy" decoding="async" style="--frames: 10.52">
             </span>
             <span class="work-card__body">
-              <span class="work-card__meta"><span class="tag tag--concept">Concept</span> Product launch</span>
+              <span class="work-card__meta"><span class="tag tag--concept">Concept</span> Product launch <span
+                  class="bento-num" aria-hidden="true">01</span></span>
               <span class="work-card__head">
                 <span class="work-card__title">Vela One<span class="sr-only"> — read the case study</span></span>
                 <span class="work-card__arrow" aria-hidden="true">→</span>
@@ -625,13 +436,15 @@
             </span>
           </a>
 
-          <a href="work/black.html" class="work-card" data-cursor="Read" data-tilt>
-            <span class="work-card__media" data-preview>
-              <img class="work-card__scroll" src="assets/work/black-scroll.webp" alt="Full-page screenshot of the Black. photography collective showcase" width="760" height="4502"
+          <a href="work/black.html" class="work-card" data-tilt>
+            <span class="work-card__media" data-preview data-cursor="Read">
+              <img class="work-card__scroll" src="assets/work/black-scroll.webp"
+                alt="Full-page screenshot of the Black. photography collective showcase" width="760" height="4502"
                 loading="lazy" decoding="async" style="--frames: 10.53">
             </span>
             <span class="work-card__body">
-              <span class="work-card__meta"><span class="tag tag--concept">Concept</span> Portfolio</span>
+              <span class="work-card__meta"><span class="tag tag--concept">Concept</span> Portfolio <span
+                  class="bento-num" aria-hidden="true">02</span></span>
               <span class="work-card__head">
                 <span class="work-card__title">Black.<span class="sr-only"> — read the case study</span></span>
                 <span class="work-card__arrow" aria-hidden="true">→</span>
@@ -641,13 +454,15 @@
             </span>
           </a>
 
-          <a href="work/mute.html" class="work-card" data-cursor="Read" data-tilt>
-            <span class="work-card__media" data-preview>
-              <img class="work-card__scroll" src="assets/work/mute-scroll.webp" alt="Full-page screenshot of the MUTE online clothing store" width="760" height="4696"
-                loading="lazy" decoding="async" style="--frames: 10.98">
+          <a href="work/mute.html" class="work-card" data-tilt>
+            <span class="work-card__media" data-preview data-cursor="Read">
+              <img class="work-card__scroll" src="assets/work/mute-scroll.webp"
+                alt="Full-page screenshot of the MUTE online clothing store" width="760" height="4696" loading="lazy"
+                decoding="async" style="--frames: 10.98">
             </span>
             <span class="work-card__body">
-              <span class="work-card__meta"><span class="tag tag--concept">Concept</span> Online store</span>
+              <span class="work-card__meta"><span class="tag tag--concept">Concept</span> Online store <span
+                  class="bento-num" aria-hidden="true">03</span></span>
               <span class="work-card__head">
                 <span class="work-card__title">MUTE<span class="sr-only"> — read the case study</span></span>
                 <span class="work-card__arrow" aria-hidden="true">→</span>
@@ -698,8 +513,8 @@
             <h2 id="process-title" class="h-section" data-split-words>How we <span class="accent">work.</span></h2>
             <p class="section-lead">Five steps from your first message to a site that keeps running. You always know
               which one we're on, and what comes next.</p>
-            <a href="#contact" class="btn btn--primary btn--lg process__cta">Start your project <span
-                aria-hidden="true">→</span></a>
+            <a href="#contact" class="btn btn--primary btn--lg btn--split process__cta" data-magnetic><span
+                class="btn__pill">Start your project</span><span class="btn__orb" aria-hidden="true">→</span></a>
           </header>
 
           <ol class="process__steps">
@@ -809,14 +624,15 @@
             <p class="studio__lede reveal">Most websites are built once and then left alone. We'd rather build yours
               properly and <span class="studio__mark" data-mark>keep it running</span>: designed around <span
                 class="studio__mark" data-mark>the people who use it</span>, engineered to stay <span
-                class="studio__mark" data-mark>fast and secure</span>, and <span class="studio__mark"
-                data-mark>looked after once it's live</span>.</p>
+                class="studio__mark" data-mark>fast and secure</span>, and <span class="studio__mark" data-mark>looked
+                after once it's live</span>.</p>
 
             <div class="studio__chapters">
               <article class="studio__chapter" id="approach-front" aria-labelledby="approach-front-title" data-chapter>
                 <div class="studio__chapter-head">
                   <span class="studio__chapter-icon" aria-hidden="true"><svg viewBox="0 0 48 48">
-                      <path pathLength="1" d="M11 9h26a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4Z" />
+                      <path pathLength="1"
+                        d="M11 9h26a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4Z" />
                       <path pathLength="1" d="M7 17h34" />
                       <path pathLength="1" d="M13 26h12M13 32h8" />
                     </svg></span>
@@ -842,8 +658,10 @@
               <article class="studio__chapter" id="approach-infra" aria-labelledby="approach-infra-title" data-chapter>
                 <div class="studio__chapter-head">
                   <span class="studio__chapter-icon" aria-hidden="true"><svg viewBox="0 0 48 48">
-                      <path pathLength="1" d="M11 8h26a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4Z" />
-                      <path pathLength="1" d="M11 27h26a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4Z" />
+                      <path pathLength="1"
+                        d="M11 8h26a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4Z" />
+                      <path pathLength="1"
+                        d="M11 27h26a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4Z" />
                       <path pathLength="1" d="M14 14.5h.01M14 33.5h.01M21 14.5h9M21 33.5h9" />
                     </svg></span>
                   <span class="studio__chapter-num" aria-hidden="true">03</span>
@@ -852,7 +670,8 @@
                 <p class="studio__chapter-text">Cloudflare's edge for static sites; Docker, Nginx and Apache on Linux
                   servers for applications.</p>
               </article>
-              <article class="studio__chapter" id="approach-quality" aria-labelledby="approach-quality-title" data-chapter>
+              <article class="studio__chapter" id="approach-quality" aria-labelledby="approach-quality-title"
+                data-chapter>
                 <div class="studio__chapter-head">
                   <span class="studio__chapter-icon" aria-hidden="true"><svg viewBox="0 0 48 48">
                       <path pathLength="1" d="M24 6 39 11v11c0 9.5-6.4 17-15 20-8.6-3-15-10.5-15-20V11Z" />
@@ -870,46 +689,6 @@
       </div>
     </section>
 
-    <!-- ============ TECH STACK ============ -->
-    <!-- Two rows that drift in opposite directions and react to scrolling. List each tool once:
-         script.js repeats the items to fill the row. -->
-    <section class="section stack" id="stack" aria-labelledby="stack-title">
-      <div class="container-cube">
-        <header class="section-head reveal">
-          <h2 id="stack-title" class="h-section" data-split-words>From first commit <span class="accent">to
-              production.</span></h2>
-        </header>
-      </div>
-
-      <div class="marquee" data-marquee>
-        <ul class="marquee__track" aria-label="Build">
-          <li>HTML &amp; CSS</li>
-          <li>JavaScript</li>
-          <li>Tailwind CSS</li>
-          <li>Python</li>
-          <li>Django</li>
-          <li>PHP</li>
-          <li>MySQL</li>
-          <li>REST APIs</li>
-          <li>GSAP</li>
-          <li>SEO</li>
-        </ul>
-      </div>
-      <div class="marquee" data-marquee="reverse">
-        <ul class="marquee__track" aria-label="Deploy and run">
-          <li>Docker</li>
-          <li>Docker Swarm</li>
-          <li>Nginx</li>
-          <li>Apache</li>
-          <li>Cloudflare</li>
-          <li>Linux servers</li>
-          <li>SSL / TLS</li>
-          <li>Vulnerability scanning</li>
-          <li>Monitoring</li>
-          <li>Backups</li>
-        </ul>
-      </div>
-    </section>
 
     <!-- ============ PRICING ============ -->
     <!-- To edit plans: change the name in data-package (and the matching data-select-package
@@ -923,13 +702,13 @@
             pricing.</h2>
           <p class="section-lead">Every project starts with a discovery call and a fixed, written quote. Prices below
             are starting points.</p>
-          <!-- Shown only while CUBE_CONFIG.offer (script.js) is running; script.js writes its text -->
-          <p class="offer-pill" data-offer-banner hidden><svg class="offer-pill__gift" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M216,72H180.92c.39-.33.79-.65,1.17-1A29.53,29.53,0,0,0,192,49.57,32.62,32.62,0,0,0,158.44,16,29.53,29.53,0,0,0,137,25.91a54.94,54.94,0,0,0-9,14.48,54.94,54.94,0,0,0-9-14.48A29.53,29.53,0,0,0,97.56,16,32.62,32.62,0,0,0,64,49.57,29.53,29.53,0,0,0,73.91,71c.38.33.78.65,1.17,1H40A16,16,0,0,0,24,88v32a16,16,0,0,0,16,16v64a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V136a16,16,0,0,0,16-16V88A16,16,0,0,0,216,72ZM149,36.51a13.69,13.69,0,0,1,10-4.5h.49A16.62,16.62,0,0,1,176,49.08a13.69,13.69,0,0,1-4.5,10c-9.49,8.4-25.24,11.36-35,12.4C137.7,60.89,141,45.5,149,36.51Zm-64.09.36A16.63,16.63,0,0,1,96.59,32h.49a13.69,13.69,0,0,1,10,4.5c8.39,9.48,11.35,25.2,12.39,34.92-9.72-1-25.44-4-34.92-12.39a13.69,13.69,0,0,1-4.5-10A16.6,16.6,0,0,1,84.87,36.87ZM40,88h80v32H40Zm16,48h64v64H56Zm144,64H136V136h64Zm16-80H136V88h80v32Z"/></svg><span
-              data-offer-text></span></p>
         </header>
 
         <div class="price-grid">
           <article class="card price reveal" data-package="Static Website">
+            <div class="price__top">
+              <span class="bento-num" aria-hidden="true">01</span>
+            </div>
             <h3 class="price__name">Static Website</h3>
             <p class="price__desc">Best for portfolios. A fast, polished site that makes a great first impression.</p>
             <p class="price__price"><span class="price__currency">LKR</span> <span class="price__amount">40,000</span>
@@ -948,8 +727,12 @@
           </article>
 
           <article class="card price reveal" data-package="Business Website">
+            <div class="price__top">
+              <span class="bento-num" aria-hidden="true">02</span>
+            </div>
             <h3 class="price__name">Business Website</h3>
-            <p class="price__desc">Best for growing businesses. Share news and offers yourself, and win more customers.</p>
+            <p class="price__desc">Best for growing businesses. Share news and offers yourself, and win more customers.
+            </p>
             <p class="price__price"><span class="price__currency">LKR</span> <span class="price__amount">70,000</span>
             </p>
             <p class="price__note">One-time · free hosting</p>
@@ -968,11 +751,11 @@
           </article>
 
           <article class="card price price--featured reveal" data-package="Web Application">
-            <img src="assets/gift-red.svg" alt="" class="price__gift xmas-deco" loading="lazy">
-            <div class="price__head">
-              <h3 class="price__name">Web Application</h3>
+            <div class="price__top">
+              <span class="bento-num" aria-hidden="true">03</span>
               <span class="price__tag">Most popular</span>
             </div>
+            <h3 class="price__name">Web Application</h3>
             <p class="price__desc">Best for stores, bookings and member areas. Run your business online.</p>
             <p class="price__price"><span class="price__currency">LKR</span> <span class="price__amount">120,000</span>
             </p>
@@ -987,8 +770,8 @@
               <li>Security built in from day one</li>
               <li>WhatsApp contact form (free)</li>
             </ul>
-            <a href="#estimate" class="btn btn--light btn--lg btn--block"
-              data-select-package="Web Application">Get started</a>
+            <a href="#estimate" class="btn btn--primary btn--lg btn--block" data-select-package="Web Application">Get
+              started</a>
           </article>
         </div>
 
@@ -1008,8 +791,6 @@
             <h3 id="estimator-title" class="estimator__title">Build your estimate</h3>
             <p class="estimator__lead">Choose what your project needs and see an itemised starting price in LKR. It's
               an estimate, not a quote: your fixed, written quote follows a short discovery call.</p>
-            <p class="offer-pill" data-offer-banner hidden><svg class="offer-pill__gift" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M216,72H180.92c.39-.33.79-.65,1.17-1A29.53,29.53,0,0,0,192,49.57,32.62,32.62,0,0,0,158.44,16,29.53,29.53,0,0,0,137,25.91a54.94,54.94,0,0,0-9,14.48,54.94,54.94,0,0,0-9-14.48A29.53,29.53,0,0,0,97.56,16,32.62,32.62,0,0,0,64,49.57,29.53,29.53,0,0,0,73.91,71c.38.33.78.65,1.17,1H40A16,16,0,0,0,24,88v32a16,16,0,0,0,16,16v64a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V136a16,16,0,0,0,16-16V88A16,16,0,0,0,216,72ZM149,36.51a13.69,13.69,0,0,1,10-4.5h.49A16.62,16.62,0,0,1,176,49.08a13.69,13.69,0,0,1-4.5,10c-9.49,8.4-25.24,11.36-35,12.4C137.7,60.89,141,45.5,149,36.51Zm-64.09.36A16.63,16.63,0,0,1,96.59,32h.49a13.69,13.69,0,0,1,10,4.5c8.39,9.48,11.35,25.2,12.39,34.92-9.72-1-25.44-4-34.92-12.39a13.69,13.69,0,0,1-4.5-10A16.6,16.6,0,0,1,84.87,36.87ZM40,88h80v32H40Zm16,48h64v64H56Zm144,64H136V136h64Zm16-80H136V88h80v32Z"/></svg><span
-              data-offer-text></span></p>
           </header>
 
           <div class="estimator__layout">
@@ -1104,8 +885,8 @@
                   <div class="qty qty--lg">
                     <button type="button" class="qty__btn" data-est-pages-step="-1"
                       aria-label="One page fewer">−</button>
-                    <input type="number" class="qty__input" id="est-pages" min="1" max="40" value="5" inputmode="numeric"
-                      aria-label="Number of pages" data-est-pages>
+                    <input type="number" class="qty__input" id="est-pages" min="1" max="40" value="5"
+                      inputmode="numeric" aria-label="Number of pages" data-est-pages>
                     <button type="button" class="qty__btn" data-est-pages-step="1" aria-label="One page more">+</button>
                   </div>
                   <p class="est-pages__note" data-est-pages-note>Static sites and web apps include 5 pages, business
@@ -1117,13 +898,32 @@
                 <legend class="est-step__legend"><span class="est-step__num" aria-hidden="true">03</span>Features
                 </legend>
                 <div class="est-options">
-                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Interactive 3D models</span><span class="est-option__price">Starting at LKR 15,000</span></label>
-                  <label class="est-option"><input type="checkbox" data-est-option data-included-in="Business Website"><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Advanced animations</span><span class="est-option__price">LKR 5,000</span><span class="est-option__hint">Best for portfolios</span></label>
-                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">System-synced dark mode toggle</span><span class="est-option__price">LKR 4,000</span></label>
-                  <label class="est-option"><input type="checkbox" data-est-option data-included-in="Business Website"><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Advanced technical SEO &amp; analytics dashboard</span><span class="est-option__price">Starting at LKR 5,000</span></label>
-                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Logo / mini brand kit</span><span class="est-option__price">LKR 7,500</span><span class="est-option__hint">Logo, colours and fonts</span></label>
-                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Google reviews section</span><span class="est-option__price">LKR 3,000</span><span class="est-option__hint">Your best reviews, with a link to leave one</span></label>
-                  <label class="est-option"><input type="checkbox" data-est-option data-est-per-page><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Copywriting</span><span class="est-option__price">LKR 2,000 / page</span><span class="est-option__hint">We write the words for every page</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box"
+                      aria-hidden="true"></span><span class="est-option__name">Interactive 3D models</span><span
+                      class="est-option__price">Starting at LKR 15,000</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option
+                      data-included-in="Business Website"><span class="est-option__box" aria-hidden="true"></span><span
+                      class="est-option__name">Advanced animations</span><span class="est-option__price">LKR
+                      5,000</span><span class="est-option__hint">Best for portfolios</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box"
+                      aria-hidden="true"></span><span class="est-option__name">System-synced dark mode
+                      toggle</span><span class="est-option__price">LKR 4,000</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option
+                      data-included-in="Business Website"><span class="est-option__box" aria-hidden="true"></span><span
+                      class="est-option__name">Advanced technical SEO &amp; analytics dashboard</span><span
+                      class="est-option__price">Starting at LKR 5,000</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box"
+                      aria-hidden="true"></span><span class="est-option__name">Logo / mini brand kit</span><span
+                      class="est-option__price">LKR 7,500</span><span class="est-option__hint">Logo, colours and
+                      fonts</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box"
+                      aria-hidden="true"></span><span class="est-option__name">Google reviews section</span><span
+                      class="est-option__price">LKR 3,000</span><span class="est-option__hint">Your best reviews, with a
+                      link to leave one</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option data-est-per-page><span
+                      class="est-option__box" aria-hidden="true"></span><span
+                      class="est-option__name">Copywriting</span><span class="est-option__price">LKR 2,000 /
+                      page</span><span class="est-option__hint">We write the words for every page</span></label>
                 </div>
               </fieldset>
 
@@ -1131,12 +931,29 @@
                 <legend class="est-step__legend"><span class="est-step__num" aria-hidden="true">04</span>Integrations
                 </legend>
                 <div class="est-options">
-                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Payment gateway setup</span><span class="est-option__price">Starting at LKR 20,000</span></label>
-                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Multilingual support (e.g. English, Sinhala, Tamil)</span><span class="est-option__price">Starting at LKR 3,000</span></label>
-                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Legacy data migration</span><span class="est-option__price">Starting at LKR 10,000</span></label>
-                  <label class="est-option"><input type="checkbox" data-est-option data-included-in="Business Website"><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Product catalogue + WhatsApp ordering</span><span class="est-option__price">LKR 10,000</span><span class="est-option__hint">Cart and checkout, orders arrive on WhatsApp</span></label>
-                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Google Business Profile + Maps setup</span><span class="est-option__price">LKR 5,000</span><span class="est-option__hint">Get found in "near me" searches</span></label>
-                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Business email setup (you@yourbusiness.lk)</span><span class="est-option__price">LKR 3,000</span><span class="est-option__hint">Google Workspace, billed by Google from about LKR 2,100 per user / month</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box"
+                      aria-hidden="true"></span><span class="est-option__name">Payment gateway setup</span><span
+                      class="est-option__price">Starting at LKR 20,000</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box"
+                      aria-hidden="true"></span><span class="est-option__name">Multilingual support (e.g. English,
+                      Sinhala, Tamil)</span><span class="est-option__price">Starting at LKR 3,000</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box"
+                      aria-hidden="true"></span><span class="est-option__name">Legacy data migration</span><span
+                      class="est-option__price">Starting at LKR 10,000</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option
+                      data-included-in="Business Website"><span class="est-option__box" aria-hidden="true"></span><span
+                      class="est-option__name">Product catalogue + WhatsApp ordering</span><span
+                      class="est-option__price">LKR 10,000</span><span class="est-option__hint">Cart and checkout,
+                      orders arrive on WhatsApp</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box"
+                      aria-hidden="true"></span><span class="est-option__name">Google Business Profile + Maps
+                      setup</span><span class="est-option__price">LKR 5,000</span><span class="est-option__hint">Get
+                      found in "near me" searches</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box"
+                      aria-hidden="true"></span><span class="est-option__name">Business email setup
+                      (you@yourbusiness.lk)</span><span class="est-option__price">LKR 3,000</span><span
+                      class="est-option__hint">Google Workspace, billed by Google from about LKR 2,100 per user /
+                      month</span></label>
                 </div>
               </fieldset>
 
@@ -1144,19 +961,36 @@
                 <legend class="est-step__legend"><span class="est-step__num" aria-hidden="true">05</span>Extras
                 </legend>
                 <div class="est-options">
-                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Extra design revision round</span><span class="est-option__price">LKR 3,000</span></label>
-                  <label class="est-option"><input type="checkbox" data-est-option data-est-percent="25"><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Rush delivery</span><span class="est-option__price">+25% of one-time work</span><span class="est-option__hint">Moves your project to the front of the queue</span></label>
-                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Audit of your current website</span><span class="est-option__price">LKR 10,000</span><span class="est-option__hint">Speed, SEO and security, with a fix list</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box"
+                      aria-hidden="true"></span><span class="est-option__name">Extra design revision round</span><span
+                      class="est-option__price">LKR 3,000</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option data-est-percent="25"><span
+                      class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Rush
+                      delivery</span><span class="est-option__price">+25% of one-time work</span><span
+                      class="est-option__hint">Moves your project to the front of the queue</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box"
+                      aria-hidden="true"></span><span class="est-option__name">Audit of your current website</span><span
+                      class="est-option__price">LKR 10,000</span><span class="est-option__hint">Speed, SEO and security,
+                      with a fix list</span></label>
                 </div>
               </fieldset>
 
               <fieldset class="est-step reveal">
-                <legend class="est-step__legend"><span class="est-step__num" aria-hidden="true">06</span>Hosting &amp; maintenance
+                <legend class="est-step__legend"><span class="est-step__num" aria-hidden="true">06</span>Hosting &amp;
+                  maintenance
                 </legend>
                 <div class="est-options">
-                  <label class="est-option"><input type="checkbox" data-est-option data-est-hosting disabled><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Hosting</span><span class="est-option__price">LKR 5,000 / mo</span></label>
-                  <label class="est-option"><input type="checkbox" data-est-option data-est-care><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Basic maintenance plan (updates, backups, uptime)</span><span class="est-option__price">LKR 5,000 / mo</span></label>
-                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Content management retainer (4 updates or posts)</span><span class="est-option__price">LKR 5,000 / mo</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option data-est-hosting disabled><span
+                      class="est-option__box" aria-hidden="true"></span><span
+                      class="est-option__name">Hosting</span><span class="est-option__price">LKR 5,000 /
+                      mo</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option data-est-care><span
+                      class="est-option__box" aria-hidden="true"></span><span class="est-option__name">Basic maintenance
+                      plan (updates, backups, uptime)</span><span class="est-option__price">LKR 5,000 /
+                      mo</span></label>
+                  <label class="est-option"><input type="checkbox" data-est-option><span class="est-option__box"
+                      aria-hidden="true"></span><span class="est-option__name">Content management retainer (4 updates or
+                      posts)</span><span class="est-option__price">LKR 5,000 / mo</span></label>
                 </div>
                 <p class="est-step__hint" data-est-hosting-hint>Hosting is added automatically: free for a static or
                   business website, LKR 5,000 a month for a web application.</p>
@@ -1169,9 +1003,6 @@
               <div class="est-sum__top">
                 <div>
                   <p id="est-summary-title" class="eyebrow">Your estimate</p>
-                  <!-- With an offer running: the one-time price before it, struck out -->
-                  <p class="est-sum__was" data-estimate-was hidden><s><span class="sr-only">Was </span><span
-                        data-estimate-full></span></s><span class="offer-tag" data-offer-tag></span></p>
                   <p class="est-sum__total"><b data-estimate-total>—</b> <span data-estimate-note>Choose a website type
                       to start</span></p>
                   <p class="est-sum__monthly" data-estimate-monthly hidden></p>
@@ -1187,7 +1018,7 @@
                 <button type="button" class="est-sum__toggle" aria-expanded="false" aria-controls="est-details"
                   data-estimate-toggle>Details</button>
               </div>
-              <div class="est-sum__details" id="est-details" data-estimate-details>
+              <div class="est-sum__details" id="est-details" data-estimate-details data-lenis-prevent>
                 <!-- Why the Business website is good value; script.js writes it for the chosen type -->
                 <div class="est-sum__tip" data-est-tip hidden>
                   <p data-est-tip-text></p>
@@ -1214,7 +1045,8 @@
           </div>
         </div>
 
-        <p class="fine-print reveal">Prices in Sri Lankan rupees. Third-party fees, such as payment gateways, are billed by
+        <p class="fine-print reveal">Prices in Sri Lankan rupees. Third-party fees, such as payment gateways, are billed
+          by
           their providers.</p>
       </div>
     </section>
@@ -1251,7 +1083,8 @@
 
         <div class="faq__list reveal" data-stagger>
           <details class="faq__item" name="faq" open>
-            <summary class="faq__q">How much does a website cost in Sri Lanka?<span class="faq__icon" aria-hidden="true"></span></summary>
+            <summary class="faq__q">How much does a website cost in Sri Lanka?<span class="faq__icon"
+                aria-hidden="true"></span></summary>
             <div class="faq__a">
               <p>At CobWebZ, a static website costs from LKR 40,000, a business website from LKR 70,000
                 and a full-stack web application from LKR 120,000. All three are one-time prices that
@@ -1264,7 +1097,8 @@
           </details>
 
           <details class="faq__item" name="faq">
-            <summary class="faq__q">What's included in the price of a website?<span class="faq__icon" aria-hidden="true"></span></summary>
+            <summary class="faq__q">What's included in the price of a website?<span class="faq__icon"
+                aria-hidden="true"></span></summary>
             <div class="faq__a">
               <p>A static website (LKR 40,000) includes up to five custom pages, responsive design,
                 basic SEO and speed optimisation, a contact form with Google Maps, free Cloudflare
@@ -1277,12 +1111,13 @@
                 and live deployment, 2 revisions with admin training and 30 days of support; its hosting
                 is LKR 5,000 a month. Every package also includes a .lk or .com domain with SSL for the
                 first year and a free WhatsApp contact form. The <a href="#estimate">estimator under
-                Pricing</a> lists every item with its price.</p>
+                  Pricing</a> lists every item with its price.</p>
             </div>
           </details>
 
           <details class="faq__item" name="faq">
-            <summary class="faq__q">Which do I need: a static website, a business website or a web application?<span class="faq__icon" aria-hidden="true"></span></summary>
+            <summary class="faq__q">Which do I need: a static website, a business website or a web application?<span
+                class="faq__icon" aria-hidden="true"></span></summary>
             <div class="faq__a">
               <p>Choose a static website for a portfolio, landing page or small business site that
                 rarely changes. Choose a business website if you want to post news and offers yourself,
@@ -1294,7 +1129,8 @@
           </details>
 
           <details class="faq__item" name="faq">
-            <summary class="faq__q">Do you use templates or page builders?<span class="faq__icon" aria-hidden="true"></span></summary>
+            <summary class="faq__q">Do you use templates or page builders?<span class="faq__icon"
+                aria-hidden="true"></span></summary>
             <div class="faq__a">
               <p>We don't use page builders or third-party themes. Custom sites are designed and coded
                 for your business from scratch. If you'd like to launch sooner, you can start from one
@@ -1305,7 +1141,8 @@
           </details>
 
           <details class="faq__item" name="faq">
-            <summary class="faq__q">Will my website work on mobile phones?<span class="faq__icon" aria-hidden="true"></span></summary>
+            <summary class="faq__q">Will my website work on mobile phones?<span class="faq__icon"
+                aria-hidden="true"></span></summary>
             <div class="faq__a">
               <p>Yes. Every site we build is responsive, so the same pages fit phones, tablets and
                 desktops. We test on all three and build to Google's Core Web Vitals thresholds, so
@@ -1314,7 +1151,8 @@
           </details>
 
           <details class="faq__item" name="faq">
-            <summary class="faq__q">Will my website show up on Google?<span class="faq__icon" aria-hidden="true"></span></summary>
+            <summary class="faq__q">Will my website show up on Google?<span class="faq__icon" aria-hidden="true"></span>
+            </summary>
             <div class="faq__a">
               <p>Every website we build comes with basic SEO set up: page titles, meta descriptions and
                 image alt text, on fast, mobile-friendly code. The business website also includes
@@ -1326,7 +1164,8 @@
           </details>
 
           <details class="faq__item" name="faq">
-            <summary class="faq__q">Are hosting and a domain name included?<span class="faq__icon" aria-hidden="true"></span></summary>
+            <summary class="faq__q">Are hosting and a domain name included?<span class="faq__icon"
+                aria-hidden="true"></span></summary>
             <div class="faq__a">
               <p>Yes. Every package includes a domain name, such as a .lk or .com address, registered
                 and connected for you with SSL for the first year, so your site loads securely over
@@ -1338,7 +1177,8 @@
           </details>
 
           <details class="faq__item" name="faq">
-            <summary class="faq__q">Can you build an online store?<span class="faq__icon" aria-hidden="true"></span></summary>
+            <summary class="faq__q">Can you build an online store?<span class="faq__icon" aria-hidden="true"></span>
+            </summary>
             <div class="faq__a">
               <p>Yes, in two ways. The business website (LKR 70,000) includes a product catalogue with a
                 cart: customers send their order to you on WhatsApp, and you arrange payment and
@@ -1350,7 +1190,8 @@
           </details>
 
           <details class="faq__item" name="faq">
-            <summary class="faq__q">Can you add online payments, WhatsApp or more than one language?<span class="faq__icon" aria-hidden="true"></span></summary>
+            <summary class="faq__q">Can you add online payments, WhatsApp or more than one language?<span
+                class="faq__icon" aria-hidden="true"></span></summary>
             <div class="faq__a">
               <p>Yes. Every package includes a free WhatsApp contact form, and the business website adds
                 WhatsApp ordering. Payments and languages are add-ons: payment gateway setup from LKR
@@ -1361,7 +1202,8 @@
           </details>
 
           <details class="faq__item" name="faq">
-            <summary class="faq__q">Can I update the website myself?<span class="faq__icon" aria-hidden="true"></span></summary>
+            <summary class="faq__q">Can I update the website myself?<span class="faq__icon" aria-hidden="true"></span>
+            </summary>
             <div class="faq__a">
               <p>Yes, with a business website or a web application. The business website includes a
                 content editor, so you can change text and photos and post news or offers without
@@ -1372,7 +1214,8 @@
           </details>
 
           <details class="faq__item" name="faq">
-            <summary class="faq__q">Do you set up business email, logos and Google Business Profiles?<span class="faq__icon" aria-hidden="true"></span></summary>
+            <summary class="faq__q">Do you set up business email, logos and Google Business Profiles?<span
+                class="faq__icon" aria-hidden="true"></span></summary>
             <div class="faq__a">
               <p>Yes. Business email setup (you@yourbusiness.lk on Google Workspace) is LKR 3,000, and
                 Google bills its own fee, from about LKR 2,100 per user a month. A logo and mini brand
@@ -1382,7 +1225,8 @@
           </details>
 
           <details class="faq__item" name="faq">
-            <summary class="faq__q">How do you keep websites secure?<span class="faq__icon" aria-hidden="true"></span></summary>
+            <summary class="faq__q">How do you keep websites secure?<span class="faq__icon" aria-hidden="true"></span>
+            </summary>
             <div class="faq__a">
               <p>Every site is served over HTTPS with security headers turned on. Static and business
                 websites have no server or database to attack. Web applications come with security
@@ -1394,7 +1238,8 @@
           </details>
 
           <details class="faq__item" name="faq">
-            <summary class="faq__q">Who looks after the website once it's live?<span class="faq__icon" aria-hidden="true"></span></summary>
+            <summary class="faq__q">Who looks after the website once it's live?<span class="faq__icon"
+                aria-hidden="true"></span></summary>
             <div class="faq__a">
               <p>Every package includes support after launch: 14 days for a static website, one month
                 for a business website and 30 days for a web application, which also comes with training
@@ -1405,7 +1250,8 @@
           </details>
 
           <details class="faq__item" name="faq">
-            <summary class="faq__q">Do you work with businesses outside Colombo?<span class="faq__icon" aria-hidden="true"></span></summary>
+            <summary class="faq__q">Do you work with businesses outside Colombo?<span class="faq__icon"
+                aria-hidden="true"></span></summary>
             <div class="faq__a">
               <p>Yes. CobWebZ is based in Colombo and works with businesses across Sri Lanka and abroad.
                 Send an enquiry from the form below, or message us on WhatsApp, wherever you are.</p>
@@ -1432,11 +1278,17 @@
          set in script.js. -->
     <section class="section contact" id="contact" aria-labelledby="contact-title">
       <div class="container-cube">
-        <header class="section-head reveal">
+        <header class="contact__hero reveal">
           <p class="badge"><span class="badge__dot" aria-hidden="true"></span>Contact</p>
-          <h2 id="contact-title" class="h-section" data-split-words>Start a <span class="accent">project.</span></h2>
-          <p class="section-lead">Tell us what you're building and we'll reply with questions or a proposal. No
-            obligation.</p>
+          <div class="contact__stage">
+            <h2 id="contact-title" class="contact__headline">
+              <span class="contact__row contact__row--top" data-split-words>Ready to</span>
+              <span class="contact__row contact__row--mid">
+                <span class="contact__giant" data-split-words>Build</span>
+                <span class="contact__companion" data-split-words>&amp; Launch<br>your website?</span>
+              </span>
+            </h2>
+          </div>
         </header>
 
         <div class="contact__layout">
@@ -1445,37 +1297,56 @@
             <ul class="channels">
               <li data-config-item="contact.whatsapp">
                 <a class="channel" href="#" data-config-link="contact.whatsapp" target="_blank" rel="noopener">
-                  <span class="channel__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.4L3.5 20.3l1.3-4.2a8.5 8.5 0 1 1 15.7-4.5Z"/><path d="M9 9.2c.3 2.6 2.4 4.9 5.6 5.6"/></svg></span>
-                  <span class="channel__text"><span class="channel__label">WhatsApp</span><span class="channel__value" data-config-value="contact.phone"></span></span>
+                  <span class="channel__icon" aria-hidden="true"><svg viewBox="0 0 24 24">
+                      <path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.4L3.5 20.3l1.3-4.2a8.5 8.5 0 1 1 15.7-4.5Z" />
+                      <path d="M9 9.2c.3 2.6 2.4 4.9 5.6 5.6" />
+                    </svg></span>
+                  <span class="channel__text"><span class="channel__label">WhatsApp</span><span class="channel__value"
+                      data-config-value="contact.phone"></span></span>
                   <span class="channel__arrow" aria-hidden="true">↗</span>
                 </a>
               </li>
               <li data-config-item="contact.email">
                 <a class="channel" href="#" data-config-link="contact.email">
-                  <span class="channel__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 5.5 8-5.5"/></svg></span>
-                  <span class="channel__text"><span class="channel__label">Email</span><span class="channel__value" data-config-value="contact.email"></span></span>
+                  <span class="channel__icon" aria-hidden="true"><svg viewBox="0 0 24 24">
+                      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                      <path d="m4 7.5 8 5.5 8-5.5" />
+                    </svg></span>
+                  <span class="channel__text"><span class="channel__label">Email</span><span class="channel__value"
+                      data-config-value="contact.email"></span></span>
                 </a>
-                <button type="button" class="channel__copy" data-copy="contact.email" aria-label="Copy email address">Copy</button>
+                <button type="button" class="channel__copy" data-copy="contact.email"
+                  aria-label="Copy email address">Copy</button>
               </li>
               <li data-config-item="contact.phone">
                 <a class="channel" href="#" data-config-link="contact.phone">
-                  <span class="channel__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3.5h3l1.6 4.2-2 1.3a11 11 0 0 0 7.4 7.4l1.3-2 4.2 1.6v3a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 3 5.7a2 2 0 0 1 2-2.2Z"/></svg></span>
-                  <span class="channel__text"><span class="channel__label">Phone</span><span class="channel__value" data-config-value="contact.phone"></span></span>
+                  <span class="channel__icon" aria-hidden="true"><svg viewBox="0 0 24 24">
+                      <path
+                        d="M5 3.5h3l1.6 4.2-2 1.3a11 11 0 0 0 7.4 7.4l1.3-2 4.2 1.6v3a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 3 5.7a2 2 0 0 1 2-2.2Z" />
+                    </svg></span>
+                  <span class="channel__text"><span class="channel__label">Phone</span><span class="channel__value"
+                      data-config-value="contact.phone"></span></span>
                 </a>
               </li>
             </ul>
-            <p class="contact__meta" data-config-item="contact.responseTime"><span class="contact__live" aria-hidden="true"></span>We reply <span data-config-text="contact.responseTime"></span>.</p>
+            <p class="contact__meta" data-config-item="contact.responseTime"><span class="contact__live"
+                aria-hidden="true"></span>We reply <span data-config-text="contact.responseTime"></span>.</p>
             <p class="contact__meta"><span class="contact__pin" aria-hidden="true"></span>Based in Colombo, Sri Lanka.
               Working with clients at home and abroad.</p>
 
             <div class="contact__social" data-config-block>
               <p class="contact__h contact__h--small">Follow the studio</p>
               <ul>
-                <li data-config-item="social.instagram"><a href="#" data-config-link="social.instagram" target="_blank" rel="noopener">Instagram <span aria-hidden="true">↗</span></a></li>
-                <li data-config-item="social.facebook"><a href="#" data-config-link="social.facebook" target="_blank" rel="noopener">Facebook <span aria-hidden="true">↗</span></a></li>
-                <li data-config-item="social.tiktok"><a href="#" data-config-link="social.tiktok" target="_blank" rel="noopener">TikTok <span aria-hidden="true">↗</span></a></li>
-                <li data-config-item="social.linkedin"><a href="#" data-config-link="social.linkedin" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a></li>
-                <li data-config-item="social.github"><a href="#" data-config-link="social.github" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
+                <li data-config-item="social.instagram"><a href="#" data-config-link="social.instagram" target="_blank"
+                    rel="noopener">Instagram <span aria-hidden="true">↗</span></a></li>
+                <li data-config-item="social.facebook"><a href="#" data-config-link="social.facebook" target="_blank"
+                    rel="noopener">Facebook <span aria-hidden="true">↗</span></a></li>
+                <li data-config-item="social.tiktok"><a href="#" data-config-link="social.tiktok" target="_blank"
+                    rel="noopener">TikTok <span aria-hidden="true">↗</span></a></li>
+                <li data-config-item="social.linkedin"><a href="#" data-config-link="social.linkedin" target="_blank"
+                    rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a></li>
+                <li data-config-item="social.github"><a href="#" data-config-link="social.github" target="_blank"
+                    rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
               </ul>
             </div>
 
@@ -1548,10 +1419,10 @@
             </div>
 
             <div class="enquiry__footer">
-              <p class="field__hint"><span aria-hidden="true">*</span> Required fields</p>
-              <button type="submit" class="btn btn--primary btn--lg btn--sheen" data-submit>
-                <span data-submit-label>Send enquiry</span> <span aria-hidden="true">→</span>
+              <button type="submit" class="btn btn--submit btn--sheen" data-submit>
+                <span data-submit-label>Send on WhatsApp</span> <span aria-hidden="true">↗</span>
               </button>
+              <p class="field__hint field__req"><span aria-hidden="true">*</span> Required fields</p>
             </div>
             <p class="enquiry__privacy" data-privacy-note>We use your details only to reply to this enquiry. Pressing
               send opens WhatsApp with your message filled in; nothing is sent until you press Send there, and this
@@ -1565,17 +1436,15 @@
 
   <!-- ============ FOOTER ============ -->
   <footer class="footer">
-    <!-- December only (style.css, "Christmas season"): trees and gifts on the footer's floor -->
-    <div class="xmas-scene xmas-scene--footer xmas-deco" aria-hidden="true"><img src="assets/gift-green.svg" alt="" class="xmas-scene__gift xmas-scene__gift--small" loading="lazy"><img src="assets/xmas-tree.svg" alt="" class="xmas-scene__tree" loading="lazy"><img src="assets/gift-red.svg" alt="" class="xmas-scene__gift" loading="lazy"><img src="assets/xmas-tree.svg" alt="" class="xmas-scene__tree xmas-scene__tree--small" loading="lazy"><img src="assets/gift-pearl.svg" alt="" class="xmas-scene__gift" loading="lazy"></div>
     <div class="container-cube footer__inner">
       <div class="footer__brand">
         <a href="#overview" class="footer__logo" aria-label="CobWebZ — back to top">
           <img src="assets/logo.png" alt="" width="104" height="83">
-          <img src="assets/xmas-hat.svg" alt="" class="xmas-hat xmas-hat--logo" width="146" height="128" loading="lazy">
         </a>
         <p class="footer__tagline">Web design, development and infrastructure studio in Colombo, Sri Lanka. Working
           with clients at home and abroad.</p>
-        <a href="#contact" class="btn btn--primary">Start a project</a>
+        <a href="#contact" class="btn btn--primary btn--split" data-magnetic><span class="btn__pill">Start a
+            project</span><span class="btn__orb" aria-hidden="true">→</span></a>
       </div>
 
       <nav class="footer__nav" aria-label="Footer">
@@ -1583,7 +1452,6 @@
           <h2 class="footer__h">Studio</h2>
           <ul>
             <li><a href="#about">About</a></li>
-            <li><a href="#services">Services</a></li>
             <li><a href="#process">Process</a></li>
             <li><a href="#faq">FAQ</a></li>
           </ul>
@@ -1640,15 +1508,8 @@
   <script id="gsap-scrolltrigger" src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"
     integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous"
     defer></script>
-  <!-- The hero's particle network. Pinned to one version and checked against its integrity
-       hash, so jsDelivr can only ever serve these exact bytes; anything else is refused and
-       the hero just loses its dots. Deferred, so it never holds up the page: script.js waits
-       for this tag's load event before starting the network (initHeroField).
-       To drop the third party entirely, save the file into the repo, point src at it and
-       take https://cdn.jsdelivr.net back out of the Content-Security-Policy above. -->
-  <script id="tsparticles-lib" src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@3.9.1/tsparticles.slim.bundle.min.js"
-    integrity="sha384-5kcDJ+ffJMa++kaV4PRkP1XvsEfY8/TRo+szgO3MHfkufilpbHEAT0t2V2nPK14E" crossorigin="anonymous"
-    defer></script>
+  <script src="plume-fluid.js" defer></script>
+  <script src="lenis.min.js"></script>
   <script src="originkit.js"></script>
   <script src="script.js"></script>
 </body>

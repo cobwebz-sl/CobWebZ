@@ -5,13 +5,13 @@
   <!-- Only this site's own files may load. The inline theme script below is allowed by its
        sha256 hash: if you change it, Chrome's console prints the new hash to paste here.
        This page lives in /work/, so every link and file path starts from the site root (/). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-DzH0VmQFu+CEtQMYlTFZGCCVv+K+IidqICmOBBJ8zO4='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wren: Product Launch Website Case Study | CobWebZ</title>
   <meta name="description" content="How CobWebZ designed and built Wren, a concept launch site for a small synthesiser you can play in the browser, with a 3D teardown and a finish picker.">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#0c0d10">
+  <meta name="theme-color" content="#080808">
   <link rel="canonical" href="https://www.cobwebz.lk/work/wren">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="CobWebZ">
@@ -31,13 +31,9 @@
   <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <!-- Dark is the default (<html data-theme="dark">). This switches to light before the first
-       paint only for visitors who have chosen light with the theme button, so they never see a
-       dark flash. It also marks JavaScript as on and sets data-season="christmas" through December
-       (Sri Lanka time), or on any day with ?christmas in the address (the end of style.css).
-       Keep it on one line: its hash in the Content-Security-Policy above must match. -->
-  <script>document.documentElement.classList.add('js');var r=document.documentElement;if(new Date(Date.now()+198e5).getUTCMonth()===11||/[?&]christmas\b/.test(location.search))r.dataset.season='christmas';try{if(localStorage.getItem('theme')==='light'){r.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#f0f1f3'}}catch(e){}</script>
+  <script>document.documentElement.classList.add('js');</script>
 
+  <link rel="preload" href="/fonts/plus-jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/variables.css">
   <link rel="stylesheet" href="/style.css">
@@ -111,7 +107,6 @@
       <a href="/" class="site-header__brand" aria-label="CobWebZ — home">
         <span class="site-header__mark">
           <img src="/assets/logo-mark.png" alt="" class="site-header__brand-logo" width="24" height="24">
-          <img src="/assets/xmas-hat.svg" alt="" class="xmas-hat xmas-hat--mark" width="146" height="128" loading="lazy">
         </span>
         <span class="site-header__brand-name">CobWebZ</span>
       </a>
@@ -119,7 +114,6 @@
       <nav class="site-nav" aria-label="Main navigation">
         <ul class="site-nav__list">
           <li><a href="/#about" class="site-nav__link">About</a></li>
-          <li><a href="/#services" class="site-nav__link">Services</a></li>
           <li><a href="/work.html" class="site-nav__link is-active">Work</a></li>
           <li><a href="/#pricing" class="site-nav__link">Pricing</a></li>
           <li><a href="/#contact" class="site-nav__link">Contact</a></li>
@@ -134,16 +128,11 @@
           <nav class="menu__panel" id="site-menu" aria-label="Primary" hidden data-menu>
             <ul>
               <li><a href="/#about">About</a></li>
-              <li><a href="/#services">Services</a></li>
               <li><a href="/work.html" class="is-active">Work</a></li>
               <li><a href="/#pricing">Pricing</a></li>
               <li><a href="/#contact">Contact</a></li>
             </ul>
             <div class="menu__extras">
-              <button type="button" class="menu__theme" role="switch" aria-checked="false" data-theme-toggle>
-                <span>Dark mode</span>
-                <span class="menu__switch" aria-hidden="true"></span>
-              </button>
               <a href="/#contact" class="menu__cta">
                 <span>Start a project</span>
                 <span class="site-header__cta-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5L11.5 4.5M11.5 4.5H6.5M11.5 4.5V9.5"/></svg></span>
@@ -151,11 +140,6 @@
             </div>
           </nav>
         </div>
-
-        <button type="button" class="site-header__icon-btn theme-btn" aria-label="Toggle color theme" data-theme-toggle>
-          <svg class="theme-icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          <svg class="theme-icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        </button>
 
         <a href="/#contact" class="site-header__cta-btn" data-magnetic>
           <span>Start a project</span>
@@ -166,6 +150,9 @@
   </header>
 
   <main id="main">
+    <div class="hero-field is-live" aria-hidden="true">
+      <div class="hero-field__wash"></div>
+    </div>
     <!-- ============ CASE STUDY HEADER ============ -->
     <section class="hero hero--page" aria-labelledby="page-title">
       <div class="container-cube hero__inner">
@@ -320,8 +307,7 @@
   <footer class="footer">
     <div class="container-cube footer__inner">
       <div class="footer__brand">
-        <a href="/" class="footer__logo" aria-label="CobWebZ — home"><img src="/assets/logo.png" alt="" width="104" height="83">
-<img src="/assets/xmas-hat.svg" alt="" class="xmas-hat xmas-hat--logo" width="146" height="128" loading="lazy"></a>
+        <a href="/" class="footer__logo" aria-label="CobWebZ — home"><img src="/assets/logo.png" alt="" width="104" height="83"></a>
         <p class="footer__tagline">Web design, development and infrastructure studio in Colombo, Sri Lanka. Working with clients at home and abroad.</p>
         <a href="/#contact" class="btn btn--primary">Start a project</a>
       </div>
@@ -330,7 +316,6 @@
           <h2 class="footer__h">Studio</h2>
           <ul>
             <li><a href="/#about">About</a></li>
-            <li><a href="/#services">Services</a></li>
             <li><a href="/#process">Process</a></li>
             <li><a href="/#faq">FAQ</a></li>
           </ul>
@@ -369,6 +354,14 @@
     <p class="footer__word" aria-hidden="true" data-split-letters data-reveal>CobWebZ</p>
   </footer>
 
+    <script id="gsap-lib" src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"
+    integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"
+    defer></script>
+  <script id="gsap-scrolltrigger" src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"
+    integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous"
+    defer></script>
+  <script src="/lenis.min.js"></script>
+  <script src="/originkit.js"></script>
   <script src="/script.js"></script>
 </body>
 </html>

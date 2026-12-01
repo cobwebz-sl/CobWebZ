@@ -45,21 +45,6 @@ const CUBE_CONFIG = {
     github: ''
   },
 
-  /* A sale: percent off one-time work (website packages, extra pages and one-time add-ons;
-     monthly plans keep their price) from the first day to the last, both included, in Sri
-     Lanka time. While it runs, the Pricing cards and the estimator show the original price
-     struck out beside the price after the offer, badges announce it, and the enquiry carries
-     both. Outside the dates nothing changes. To preview it on your own computer before it
-     starts, open the page from localhost or 127.0.0.1 with ?christmas at the end of the
-     address. Set percent to 0 to switch it off. */
-  offer: {
-    name: 'Christmas offer',
-    tag: 'Christmas', // the short label on the "−10% Christmas" tag
-    percent: 10,
-    from: '2026-11-30',
-    to: '2026-12-10'
-  },
-
   /* Enquiry delivery. With contact.whatsapp set, the form opens WhatsApp with the
      enquiry, plan, add-ons and estimate written out, ready for the visitor to send.
      Clear contact.whatsapp to use a form service instead. Configure ONE of these:
@@ -227,7 +212,6 @@ const CUBE_CONFIG = {
     const items = $$('.site-nav__list > li', header);
     items.forEach((li, i) => li.style.setProperty('--i', i));
     header.style.setProperty('--n', items.length);
-    const darks = $$('[data-dark]'); // sections the ink-coloured brand would vanish against
     let queued = false;
     let lastY = window.scrollY; // where the scroll last moved far enough to count
     let folded = lastY > 30;
@@ -242,11 +226,6 @@ const CUBE_CONFIG = {
       else if (y < lastY - 8) folded = false;
       if (!scrolled || Math.abs(y - lastY) > 8) lastY = y;
       header.classList.toggle('is-folded', folded);
-      const h = header.offsetHeight;
-      header.classList.toggle('is-on-dark', darks.some((el) => {
-        const r = el.getBoundingClientRect();
-        return r.top < h && r.bottom > h / 2;
-      }));
     };
     window.addEventListener('scroll', () => {
       if (queued) return;
@@ -256,14 +235,7 @@ const CUBE_CONFIG = {
     update();
   }
 
-  /* ---------- Theme toggle (Light / Dark mode) ---------- */
-  // Storage can be blocked (private browsing, strict cookie settings) and then throws; the
-  // toggle still works, the choice just isn't remembered
-  const storage = {
-    get(key) { try { return localStorage.getItem(key); } catch (e) { return null; } },
-    set(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* not remembered */ } }
-  };
-
+  /* ---------- Input sanitiser ---------- */
   // Text from a visitor, made safe to pass on: control characters and the invisible
   // direction-override marks that can disguise text are removed, and the length is capped.
   // (It's only ever written into the page with textContent, never as HTML.)
@@ -271,39 +243,6 @@ const CUBE_CONFIG = {
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‏‪-‮⁦-⁩]/g, '')
     .trim()
     .slice(0, max);
-
-  // Two toggles: the sun/moon button in the header, and the switch in the menu that stands
-  // in for it on phones. Dark is the default: every visitor starts in dark mode (the <html>
-  // tag carries data-theme="dark", so even without JavaScript), Christmas included, until they
-  // pick light, which is remembered; the inline script in <head> applies that choice before
-  // the first paint.
-  function initTheme() {
-    const toggles = $$('[data-theme-toggle]');
-    const meta = $('meta[name="theme-color"]');
-    const preferred = () => (storage.get('theme') === 'light' ? 'light' : 'dark');
-
-    function apply(t) {
-      document.documentElement.dataset.theme = t;
-      toggles.forEach((toggle) => {
-        const sunIcon = $('.theme-icon-sun', toggle);
-        const moonIcon = $('.theme-icon-moon', toggle);
-        if (sunIcon && moonIcon) {
-          sunIcon.hidden = t === 'dark';
-          moonIcon.hidden = t !== 'dark';
-        }
-        if (toggle.getAttribute('role') === 'switch') toggle.setAttribute('aria-checked', String(t === 'dark'));
-      });
-      if (meta) meta.setAttribute('content', t === 'dark' ? '#0c0d10' : '#f0f1f3'); // browser UI colour
-    }
-
-    apply(preferred());
-
-    toggles.forEach((toggle) => toggle.addEventListener('click', () => {
-      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      apply(next);
-      storage.set('theme', next);
-    }));
-  }
 
   /* ---------- Hero: the name, brought into focus letter by letter ---------- */
   // Focus Reveal, adapted from Originkit: each letter sharpens from a soft blur once, on
@@ -427,7 +366,9 @@ const CUBE_CONFIG = {
 
   function initSplitText() {
     $$('[data-split-words]').forEach((el) => splitText(el, 'word'));
-    // Lit word by word as it scrolls past (initHeroScroll: the scroll-lit statement)
+    // RevealText-style staggered blur & slide-up manifesto words
+    $$('[data-reveal-text]').forEach((el) => splitText(el, 'word'));
+    // Legacy scroll-lit attribute compatibility if present on inner pages
     $$('[data-scroll-lit]').forEach((el) => splitText(el, 'word'));
     $$('[data-split-letters]').forEach((el) => {
       splitText(el, 'char');
@@ -447,24 +388,34 @@ const CUBE_CONFIG = {
       const siblings = [...el.parentElement.children].filter((c) => c.classList.contains('reveal'));
       el.style.setProperty('--delay', `${(siblings.indexOf(el) % 4) * 80}ms`);
     });
-    // [data-reveal] gets the same is-visible trigger without the default fade-up
+    // [data-reveal] & [data-reveal-text] get the same is-visible trigger without the default fade-up
     const extras = $$('[data-reveal]');
+    const revealTexts = $$('[data-reveal-text]');
 
     if (!('IntersectionObserver' in window)) {
-      [...reveals, ...extras].forEach((el) => el.classList.add('is-visible'));
+      [...reveals, ...extras, ...revealTexts].forEach((el) => el.classList.add('is-visible'));
       return;
     }
-    const revealOn = (elements, options) => {
+    const revealOn = (elements, options, onDone) => {
       const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           entry.target.classList.add('is-visible');
+          if (onDone) onDone(entry.target);
           observer.unobserve(entry.target);
         });
       }, options);
       elements.forEach((el) => observer.observe(el));
     };
     revealOn(reveals, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    // Match RevealText's viewportMargin ("-10% 0px") & release will-change after reveal completes
+    revealOn(revealTexts, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 }, (el) => {
+      const words = $$('.word', el);
+      const last = words.at(-1);
+      last?.addEventListener('transitionend', () => {
+        words.forEach((w) => { w.style.willChange = 'auto'; });
+      }, { once: true });
+    });
     // The footer word sits flush with the bottom of the page, so any visible sliver counts
     revealOn(extras, { threshold: 0 });
   }
@@ -480,244 +431,298 @@ const CUBE_CONFIG = {
   // small screens, and the pointer is only followed where there is a real one to follow.
   // Pointer events are read from the window rather than the canvas, so the canvas can stay
   // pointer-events: none and everything underneath it stays clickable.
-  let heroNet = null; // the running network, which initHeroScroll stops and starts with it
+  /* ---------- Hero Field ---------- */
   function initHeroField() {
-    const box = $('#hero-particles');
     const layer = $('.hero-field');
-    if (!box || !layer) return;
-    // The layer belongs to the whole page now, so it is simply up for all of it. Asking for
-    // reduced motion stops below: the spheres stay where style.css puts them and the network
-    // is never started, but the five of them are still there to look at, still.
+    if (!layer) return;
     layer.classList.add('is-live');
-    if (reduceMotion.matches) return;
+  }
 
-    const narrow = window.matchMedia('(max-width: 760px)');
-    // In the Christmas season (data-season, set in each page's <head>) the same dots fall as
-    // snow: the same count and canvas, only their colour, size and direction change
-    const snow = document.documentElement.dataset.season === 'christmas';
-    // The dots take their tone from the page's own ink, so they suit either theme. Snow is
-    // white; on the light theme each flake gets a fine grey rim, or white on the pale canvas
-    // would not show (as in the campaign posts)
-    const light = () => document.documentElement.dataset.theme === 'light';
-    const tone = () => {
-      if (snow) return '#ffffff';
-      const ink = getComputedStyle(document.documentElement).getPropertyValue('--color-ink').trim();
-      return ink || '#8a8d93';
+  /* ---------- Smooth Scroll (Lenis + GSAP ScrollTrigger Sync) ---------- */
+  let lenis = null;
+  let stopLenisLoop = null;
+  let lenisTickerAdded = false;
+
+  function syncLenisWithGsap() {
+    if (!lenis || !window.gsap || !window.ScrollTrigger || lenisTickerAdded) return;
+    if (stopLenisLoop) {
+      stopLenisLoop();
+      stopLenisLoop = null;
+    }
+    lenisTickerAdded = true;
+    lenis.on('scroll', window.ScrollTrigger.update);
+    window.gsap.ticker.add((time) => {
+      if (lenis) lenis.raf(time * 1000);
+    });
+    window.gsap.ticker.lagSmoothing(0);
+  }
+
+  function initSmoothScroll() {
+    if (!window.Lenis || reduceMotion.matches) return;
+    const smoothEase = (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
+    lenis = new window.Lenis({
+      lerp: 0.085,
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.4,
+      autoRaf: false
+    });
+    window.cobwebzLenis = lenis;
+
+    // Pre-GSAP rAF loop; seamlessly hands off to gsap.ticker when ScrollTrigger loads
+    let rafId = 0;
+    const tick = (time) => {
+      if (!lenis) return;
+      lenis.raf(time);
+      rafId = requestAnimationFrame(tick);
     };
-    const rim = () => (snow && light() ? { width: 1, color: { value: '#bcc4cf' }, opacity: 0.9 } : { width: 0 });
-    // Among the round flakes, about one in three is a real six-armed snowflake (an image:
-    // assets/snowflake.svg, or the frosty snowflake-light.svg on the light theme), larger and
-    // slowly turning as it falls. The circle is listed twice to weight the pick.
-    const shape = () => (snow
-      ? {
-        type: ['circle', 'circle', 'image'],
-        options: {
-          image: {
-            src: light() ? 'assets/snowflake-light.svg' : 'assets/snowflake.svg',
-            width: 24,
-            height: 24,
-            particles: {
-              size: { value: { min: 6, max: 13 } },
-              opacity: { value: { min: 0.6, max: 1 } },
-              stroke: { width: 0 },
-              rotate: { value: { min: 0, max: 360 }, direction: 'random', animation: { enable: true, speed: 4, sync: false } }
-            }
-          }
-        }
+    rafId = requestAnimationFrame(tick);
+    stopLenisLoop = () => cancelAnimationFrame(rafId);
+
+    // Smooth anchor navigation with dynamic fixed-header clearance
+    document.addEventListener('click', (e) => {
+      if (!lenis || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = e.target.closest('a[href^="#"]');
+      if (!link) return;
+      const href = link.getAttribute('href') || '';
+      const id = href.slice(1);
+      if (!id) {
+        e.preventDefault();
+        lenis.scrollTo(0, { duration: 1.15, easing: smoothEase });
+        return;
       }
-      : { type: 'circle' });
-    const options = () => ({
-      fpsLimit: 60,
-      detectRetina: true,
-      fullScreen: { enable: false }, // it is the field's own layer, not an overlay on the page
-      background: { color: 'transparent' },
-      particles: {
-        // A flat count, not a density: spread over an area, a phone's canvas works out at
-        // barely a handful of dots
-        number: { value: narrow.matches ? 26 : 64, density: { enable: false } },
-        color: { value: tone() },
-        stroke: rim(),
-        shape: shape(),
-        opacity: { value: snow ? { min: 0.3, max: 0.9 } : narrow.matches ? 0.34 : 0.45 },
-        size: { value: snow ? { min: 1, max: 3.6 } : { min: 1, max: 2.2 } },
-        links: { enable: false }, // no joining lines: drifting dots on their own
-        move: snow
-          ? { enable: true, speed: { min: 0.5, max: 1.4 }, direction: 'bottom', straight: false, random: false, outModes: { default: 'out' } }
-          : { enable: true, speed: 0.45, direction: 'none', straight: false, random: false, outModes: { default: 'out' } }
-      },
-      interactivity: {
-        detectsOn: 'window', // so the canvas itself can stay out of the way of the buttons
-        events: {
-          // Grab would draw a line from the pointer to every dot near it, which is the one
-          // thing this is meant not to do now; repulse parts them around the cursor instead
-          onHover: { enable: finePointer.matches, mode: 'repulse' },
-          resize: { enable: true }
-        },
-        modes: { repulse: { distance: 110, duration: 0.4 } }
+      const target = document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      const headerH = $('.site-header')?.offsetHeight || 72;
+      const offset = id === 'overview' || id === 'main' ? 0 : -(headerH + 12);
+      lenis.scrollTo(target, { offset, duration: 1.15, easing: smoothEase });
+      if (id === 'main') {
+        target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
       }
     });
 
-    const start = () => {
-      // The bundle hands over its parts in a loader rather than fitting them to the engine
-      // itself: without this call the engine still makes particles, but nothing registered
-      // to move or draw them, and options like the links go unread. (It is loadSlim in the
-      // slim bundle and loadAll in the full one; either will do.)
-      const register = window.loadSlim || window.loadAll;
-      if (heroNet || !window.tsParticles || !register) return;
-      Promise.resolve(register(tsParticles))
-        .then(() => tsParticles.load({ element: box, options: options() }))
-        .then((container) => { heroNet = container; })
-        .catch(() => {}); // decoration: if it will not start, it stays away
-    };
-
-
-    // Deferred, so the library usually lands after this runs; either way it is caught
-    const tag = $('#tsparticles-lib');
-    if (window.tsParticles) start();
-    else if (tag) tag.addEventListener('load', start, { once: true });
-
-    // The theme switch repaints the dots in the new ink
-    new MutationObserver(() => {
-      if (!heroNet) return;
-      heroNet.options.particles.color.value = tone();
-      heroNet.options.particles.stroke = rim();
-      heroNet.options.particles.shape = shape();
-      heroNet.refresh();
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    reduceMotion.addEventListener?.('change', () => {
+      if (reduceMotion.matches && lenis) {
+        if (stopLenisLoop) stopLenisLoop();
+        lenis.destroy();
+        lenis = null;
+        window.cobwebzLenis = null;
+      }
+    });
   }
 
-  /* ---------- Hero → About: the field stays, the name lifts away, the statement arrives ---------- */
-  // Three beats, all tied to the scroll itself (GSAP ScrollTrigger, scrubbed) rather than
-  // played on a timer, so they follow the scroll exactly, forwards and back:
-  //   1. the field stays. It is fixed (style.css), so it simply does not move while the
-  //      sections travel over it; nothing animates it here until it is no longer wanted.
-  //   2. the hero's text lifts and fades out over the first stretch of the hero, leaving the
-  //      spheres and the network on an otherwise empty screen. autoAlpha, not opacity, so
-  //      once it has gone it is visibility: hidden too and cannot take keyboard focus.
-  //   3. the About statement arrives into that: it sits as faint ghost text and its words
-  //      light up in reading order as it scrolls through the screen. Each word's --lit runs
-  //      0 → 1 on one scrubbed, staggered tween; style.css turns that into its opacity, a
-  //      small rise and a passing flash of the brand glow, so a few words are mid-way at any
-  //      moment and the glow reads as one band sweeping along the sentence. Without GSAP
-  //      (or with reduced motion) --lit is never set and the words are simply there.
-  // Then, once About has gone with it, the field itself fades and its loop is stopped.
-  // Everything is inside gsap.matchMedia, so asking for reduced motion gets the plain page
-  // and ScrollTrigger cleans itself up. If GSAP never arrives, the sections just scroll:
-  // the layer still appears and goes with the IntersectionObserver above.
+  /* ---------- Scroll Choreography: Parallax, Section Transitions & Reveals ---------- */
   function initHeroScroll() {
     const hero = $('.hero--home');
-    if (!hero) return;
-
-    // ---- The roam ----
-    // The spheres don't sit in one place and drift: they cross the whole page. Every section
-    // is a stop on one scrubbed timeline, and at each stop the five of them travel to a fresh
-    // arrangement, so scrolling the site pulls them through a continuous re-forming rather
-    // than a loop that repeats. Scroll back up and they retrace it exactly.
-    // Where each one goes is worked out, not written down: a number derived from the
-    // section's and the sphere's own position (so it is the same arrangement on every visit,
-    // and the page can gain or lose sections without anything here needing a new entry)
-    // mapped into a band down one side or the other, alternating so the page always carries
-    // weight on both edges and the middle, where the words are, is left alone. Sizes vary
-    // with it, and none grows past its starting size, so nothing swells over the text.
-    // The arrangement is given as a position on screen and turned into an offset from where
-    // the sphere's own layout puts it; offsetLeft/offsetTop are read for that because, unlike
-    // a bounding rect, they ignore both the CSS drift and this timeline's own transform. Each
-    // is a function so invalidateOnRefresh can work them out again at a new window size.
-    // It all rides on transform, while the spheres' own wander (style.css, orb-drift-*) rides
-    // on translate: two separate properties the browser adds together, so the wander carries
-    // on underneath the journey instead of being overwritten by it.
-    function roam() {
-      const orbs = $$('.hero-field__orb');
-      const sections = $$('main > section');
-      if (!orbs.length || !sections.length) return;
-      const { mapRange } = gsap.utils;
-      // A repeatable number from a pair of whole numbers, standing in for a seeded random
-      const pick = (a, b) => {
-        const x = Math.sin(a * 127.1 + b * 311.7 + 74.7) * 43758.545;
-        return x - Math.floor(x);
-      };
-      const home = (el) => ({ x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 });
-      const spot = (s, k) => {
-        const inset = mapRange(0, 1, 0.02, 0.2, pick(s + 1, k + 1)); // how far in from its edge
-        // Which edge. A sphere keeps a side for two steps at a time and the spheres are
-        // offset against each other, so at any moment most are settling along an edge and
-        // only one or two are crossing. Were they all to swap at once they would meet in
-        // the middle of the screen every step, right over the column the words are set in.
-        const side = (k + Math.floor(s / 2)) % 2 === 0 ? inset : 1 - inset;
-        return {
-          x: window.innerWidth * side,
-          y: window.innerHeight * mapRange(0, 1, 0.08, 0.92, pick(s + 7, k + 3)),
-          scale: mapRange(0, 1, 0.55, 1, pick(s + 11, k + 5))
-        };
-      };
-
-      // One timeline for the whole journey: a step per section, every sphere moving within
-      // each step, so the page's scroll drives one animation rather than dozens of triggers.
-      const tl = gsap.timeline({
-        defaults: { ease: 'none', duration: 1 },
-        scrollTrigger: {
-          trigger: document.documentElement,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 1, // a second of catching up, so the journey glides rather than jerks
-          invalidateOnRefresh: true
-        }
-      });
-      sections.forEach((sec, s) => {
-        orbs.forEach((orb, k) => {
-          // Each sphere sets off a little after the one before it, so a step is a loose
-          // procession rather than five things moving in lockstep. The sideways part of the
-          // trip is the short one: a sphere that is changing edges gets across quickly and
-          // then takes the rest of the step drifting up or down, which keeps the crossing
-          // brief and the middle of the screen clear.
-          const at = s + k * 0.1;
-          tl.to(orb, { x: () => spot(s, k).x - home(orb).x, duration: 0.55 }, at);
-          tl.to(orb, {
-            y: () => spot(s, k).y - home(orb).y,
-            scale: () => spot(s, k).scale
-          }, at);
-        });
-      });
-    }
 
     const start = () => {
       if (!window.gsap || !window.ScrollTrigger) return;
       gsap.registerPlugin(ScrollTrigger);
+      document.documentElement.classList.add('has-gsap');
+      syncLenisWithGsap();
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // Created down the page, so they refresh in the order they appear on it
-        gsap.to($('.hero__inner', hero), {
-          y: () => -window.innerHeight * 0.16,
-          autoAlpha: 0,
-          ease: 'none',
-          scrollTrigger: { trigger: hero, start: 'top top', end: '45% top', scrub: true }
-        });
-        // The hint has done its job as soon as the page moves
-        gsap.to($('.scroll-cue', hero), {
-          autoAlpha: 0,
-          ease: 'none',
-          scrollTrigger: { trigger: hero, start: 'top top', end: '12% top', scrub: true }
-        });
-        const lit = $('[data-scroll-lit]');
-        const words = lit ? $$('.word', lit) : [];
-        if (words.length) {
-          gsap.fromTo(words, { '--lit': 0 }, {
-            '--lit': 1,
-            ease: 'none', // the easing lives in style.css, per word
-            stagger: 0.12,
-            scrollTrigger: { trigger: lit, start: 'top 85%', end: 'bottom 50%', scrub: 0.5 }
+        if (hero) {
+          gsap.to($('.hero__inner', hero), {
+            y: () => -window.innerHeight * 0.14,
+            autoAlpha: 0,
+            ease: 'none',
+            immediateRender: false,
+            scrollTrigger: { trigger: hero, start: 'top top', end: '46% top', scrub: true }
+          });
+          const cue = $('.scroll-cue', hero);
+          if (cue) {
+            gsap.to(cue, {
+              autoAlpha: 0,
+              ease: 'none',
+              scrollTrigger: { trigger: hero, start: 'top top', end: '12% top', scrub: true }
+            });
+          }
+        }
+
+        // About Us hairline rule & ember key phrase reveal (once on enter — zero continuous scrub cost)
+        const aboutBar = $('.about__bar');
+        if (aboutBar) {
+          gsap.fromTo(aboutBar, { '--bar-p': 0 }, {
+            '--bar-p': 1,
+            duration: 0.75,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: '#about', start: 'top 84%', once: true }
           });
         }
-        roam();
+        const aboutKeys = $$('#about .about__key');
+        if (aboutKeys.length) {
+          gsap.fromTo(aboutKeys, { '--key-p': 0.15 }, {
+            '--key-p': 1,
+            duration: 0.65,
+            stagger: 0.12,
+            ease: 'power2.out',
+            scrollTrigger: { trigger: '#about .about__statement', start: 'top 80%', once: true }
+          });
+        }
+
+        // Section boundaries & headers: trigger once on approach (pure compositor transforms)
+        $$('main > section').forEach((sec) => {
+          if (sec.classList.contains('hero')) return;
+
+          ScrollTrigger.create({
+            trigger: sec,
+            start: 'top 56%',
+            end: 'bottom 44%',
+            toggleClass: 'is-section-active'
+          });
+
+          ScrollTrigger.create({
+            trigger: sec,
+            start: 'top 88%',
+            once: true,
+            onEnter: () => sec.style.setProperty('--seam-p', '1')
+          });
+
+          const head = $('.section-head, .estimator__head, .about__bar, .contact__hero', sec);
+          if (head && !head.classList.contains('estimator__head')) {
+            gsap.fromTo(head, { y: 20, opacity: 0 }, {
+              y: 0,
+              opacity: 1,
+              duration: 0.55,
+              ease: 'power3.out',
+              onStart: () => head.classList.add('is-visible'),
+              clearProps: 'transform,opacity',
+              scrollTrigger: { trigger: sec, start: 'top 92%', once: true }
+            });
+          }
+        });
+
+        // Staggered card & case-study group entrances (keep estimator controls visible)
+        $$('.card-container, .price-grid, .case-facts, .case-features').forEach((group) => {
+          const items = [...group.children];
+          if (!items.length) return;
+          gsap.fromTo(items, { y: 18, opacity: 0 }, {
+            y: 0,
+            opacity: 1,
+            duration: 0.48,
+            stagger: 0.055,
+            ease: 'power3.out',
+            onStart: () => items.forEach((el) => el.classList.add('is-visible')),
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: group, start: 'top 94%', once: true }
+          });
+        });
+
+        $$('.project, .case-section, .case-note, .case-previews > figure').forEach((block) => {
+          gsap.fromTo(block, { y: 20, opacity: 0 }, {
+            y: 0,
+            opacity: 1,
+            duration: 0.5,
+            ease: 'power3.out',
+            onStart: () => block.classList.add('is-visible'),
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: block, start: 'top 94%', once: true }
+          });
+        });
+
+        // Estimator steps: keep controls opaque and mark focused step
+        $$('.estimator__steps > .est-step').forEach((step) => {
+          ScrollTrigger.create({
+            trigger: step,
+            start: 'top 62%',
+            end: 'bottom 38%',
+            toggleClass: 'is-step-focused'
+          });
+        });
+
+        // FAQ staggered waterfall across list without double CSS keyframes
+        const faqList = $('#faq .faq__list');
+        const faqItems = $$('#faq .faq__item');
+        if (faqList && faqItems.length) {
+          gsap.fromTo(faqItems, { y: 14, opacity: 0 }, {
+            y: 0,
+            opacity: 1,
+            duration: 0.42,
+            stagger: 0.03,
+            ease: 'power3.out',
+            onStart: () => faqList.classList.add('is-visible'),
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: faqList, start: 'top 93%', once: true }
+          });
+        }
+
+        // Contact panels & channels entrance (keep enquiry form immediately visible)
+        const contactAside = $('#contact .contact__aside');
+        if (contactAside) {
+          gsap.fromTo(contactAside, { y: 18, opacity: 0 }, {
+            y: 0,
+            opacity: 1,
+            duration: 0.5,
+            ease: 'power3.out',
+            onStart: () => contactAside.classList.add('is-visible'),
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: '#contact .contact__layout', start: 'top 96%', once: true }
+          });
+        }
+        const contactEnquiry = $('#contact .enquiry');
+        if (contactEnquiry) contactEnquiry.classList.add('is-visible');
+
+        // Footer watermark lift (settled early inside viewport bounds)
+        const footerWord = $('.footer__word');
+        if (footerWord) {
+          gsap.fromTo(footerWord, { yPercent: 14 }, {
+            yPercent: 0,
+            duration: 0.65,
+            ease: 'power3.out',
+            clearProps: 'transform',
+            scrollTrigger: { trigger: '.footer', start: 'top 95%', once: true }
+          });
+        }
       });
-      // The About statement is split and measured after the fonts land, which can move
-      // everything below it; ScrollTrigger needs telling once that has settled
       document.fonts?.ready.then(() => ScrollTrigger.refresh());
     };
 
-    const tag = $('#gsap-scrolltrigger'); // deferred, and loaded after gsap itself
+    // Global top ember scroll-progress thread
+    let scrollRaf = 0;
+    const syncProgress = () => {
+      scrollRaf = 0;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const p = Math.min(1, Math.max(0, window.scrollY / max));
+      document.documentElement.style.setProperty('--scroll-p', p.toFixed(4));
+    };
+    window.addEventListener('scroll', () => {
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(syncProgress);
+    }, { passive: true });
+    window.addEventListener('resize', () => {
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(syncProgress);
+    }, { passive: true });
+    syncProgress();
+
+    const tag = $('#gsap-scrolltrigger');
     if (window.gsap && window.ScrollTrigger) start();
     else if (tag) tag.addEventListener('load', start, { once: true });
+  }
+
+  /* ---------- Anchor Jump Seam Pulse ---------- */
+  function initAnchorSeamFlash() {
+    let flashTimer = 0;
+    let flashed = null;
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest?.('a[href^="#"]');
+      if (!link) return;
+      const hash = link.getAttribute('href');
+      if (!hash || hash.length < 2) return;
+      const target = document.getElementById(hash.slice(1));
+      const sec = target?.closest?.('main > section[id]') || (target?.matches?.('main > section[id]') ? target : null);
+      if (!sec) return;
+      if (flashed) flashed.classList.remove('is-seam-flash');
+      clearTimeout(flashTimer);
+      void sec.offsetWidth;
+      sec.classList.add('is-seam-flash');
+      flashed = sec;
+      flashTimer = setTimeout(() => {
+        sec.classList.remove('is-seam-flash');
+        if (flashed === sec) flashed = null;
+      }, 1050);
+    });
   }
 
   /* ---------- Scroll-linked: [data-scrub] ---------- */
@@ -752,1001 +757,6 @@ const CUBE_CONFIG = {
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue);
     update();
-  }
-
-  /* ---------- About: the spider mark you can pull on its web ---------- */
-  // CSS spins the mark in from --p. Once it has landed (--p > .72) the spider leans toward
-  // the pointer, can be dragged (it springs back on release) and hops when tapped. Its
-  // back legs are the W's inner threads, so their ends are re-plotted to stay attached.
-  // The W's outer threads bow with the pull and ring when struck: swept across, tapped, or
-  // snapped back by a hard release, which also sends a tremor through the statement.
-  // A fast swipe right past startles it, and left alone it fidgets.
-  function initSpiderMark() {
-    const root = $('[data-spider]');
-    if (!root) return;
-    const svg = $('svg', root);
-    const bug = $('.spider__bug', root);
-    const arms = $$('.spider__arm', root);
-    const legs = $$('.spider__leg', root);
-    const hint = $('.about__hint', root);
-    const scrub = root.closest('[data-scrub]');
-    const statement = scrub && $('[data-scroll-lit]', scrub);
-    const C = { x: 387.5, y: 281 }; // body centre, in viewBox units
-    const nums = (s) => s.match(/-?\d+(?:\.\d+)?/g).map(Number);
-    // M x y C x y x y x y C x y x y x y → 14 numbers per arm
-    const base = arms.map((arm) => nums(arm.getAttribute('d')));
-    const REACH = 170; // how far the spider can be pulled before the thread resists
-    // The outer threads are M … C … A L B C …; only the straight run A→B moves, re-plotted
-    // as a curve whose control point sits off its middle along the normal n
-    const threads = $$('.spider__thread:not(.spider__arm)', root).map((el) => {
-      const d = el.getAttribute('d');
-      const [head, tail] = d.split('L');
-      const [ax, ay] = nums(head).slice(-2);
-      const [bx, by] = nums(tail);
-      const len = Math.hypot(bx - ax, by - ay);
-      return { el, d, head, tail, ax, ay, bx, by, len, nx: (ay - by) / len, ny: (bx - ax) / len, a: 0, v: 0, shown: 0 };
-    });
-
-    let x = 0, y = 0, vx = 0, vy = 0, angle = 0; // current pose
-    let tx = 0, ty = 0;                          // where it wants to be
-    let lean = { x: 0, y: 0 };                   // where watching the pointer puts it
-    let frame = 0;
-    let drag = null;
-    let hovering = false;
-    let onScreen = !('IntersectionObserver' in window);
-    let startled = 0, calmAt = 0; // flinch timer; no new startle before calmAt
-    let idle = 0, fidgetEnd = 0;  // fidget timers
-
-    const live = () => root.classList.contains('is-live');
-    const toSvg = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-
-    function render() {
-      bug.style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg)`;
-      const rad = (angle * Math.PI) / 180;
-      const cos = Math.cos(rad);
-      const sin = Math.sin(rad);
-      // A point on the body, after the body has moved and turned
-      const pin = (px, py) => [
-        C.x + x + (px - C.x) * cos - (py - C.y) * sin,
-        C.y + y + (px - C.x) * sin + (py - C.y) * cos
-      ];
-      // The thread stays anchored at the bottom of the W. Its middle (the join and the two
-      // handles either side of it) moves half as far as the spider, all together so the
-      // curve stays smooth; its last handle and end ride on the body.
-      const r = (n) => n.toFixed(1);
-      const mid = (px, py) => `${r(px + x * 0.5)} ${r(py + y * 0.5)}`;
-      arms.forEach((arm, i) => {
-        const b = base[i];
-        const [c2x, c2y] = pin(b[10], b[11]);
-        const [ex, ey] = pin(b[12], b[13]);
-        arm.setAttribute('d', `M${b[0]} ${b[1]} C${r(b[2] + x * 0.15)} ${r(b[3] + y * 0.15)} ` +
-          `${mid(b[4], b[5])} ${mid(b[6], b[7])} C${mid(b[8], b[9])} ${r(c2x)} ${r(c2y)} ${r(ex)} ${r(ey)}`);
-      });
-    }
-
-    // The springs were tuned per 60 Hz frame. Stepping them at exactly that rate, however fast
-    // the screen refreshes, keeps the motion the same on 60, 120 and 144 Hz displays.
-    const STEP = 1000 / 60;
-    let lastTime = 0;
-    let carry = 0;
-    let ta = 0;
-    function step() {
-      if (drag) {
-        const px = x;
-        const py = y;
-        x += (tx - x) * 0.35;
-        y += (ty - y) * 0.35;
-        vx = x - px;
-        vy = y - py;
-      } else {
-        // Springy for everyone else; settles without wobbling for reduced motion
-        const damping = reduceMotion.matches ? 0.55 : 0.86;
-        vx = (vx + (tx - x) * 0.09) * damping;
-        vy = (vy + (ty - y) * 0.09) * damping;
-        x += vx;
-        y += vy;
-      }
-      // Leans into the direction it's being pulled, and swings with its momentum
-      ta = Math.max(-20, Math.min(20, x * 0.18 + vx * 1.6));
-      angle += (ta - angle) * 0.2;
-      return swing();
-    }
-    function tick(now) {
-      carry += lastTime ? Math.min(100, now - lastTime) : STEP;
-      lastTime = now;
-      let ringing = false;
-      let steps = 0;
-      while (carry >= STEP && steps < 6) {
-        ringing = step() || ringing;
-        carry -= STEP;
-        steps++;
-      }
-      if (steps === 6) carry = 0; // after a stall, don't try to catch up
-      root.classList.toggle('is-scuttling', Math.hypot(vx, vy) > 0.5);
-      render();
-      drawThreads();
-
-      const settled = steps && !drag && !ringing && Math.abs(tx - x) + Math.abs(ty - y) < 0.05 &&
-        Math.abs(vx) + Math.abs(vy) < 0.05 && Math.abs(ta - angle) < 0.05;
-      frame = settled ? 0 : requestAnimationFrame(tick);
-      if (!frame) lastTime = carry = 0;
-    }
-    const wake = () => { if (!frame) frame = requestAnimationFrame(tick); };
-
-    // The outer threads bow a little with the pull (rest) and ring around it when struck;
-    // true while any is still moving
-    function swing() {
-      let ringing = false;
-      const damping = reduceMotion.matches ? 0.4 : 0.9;
-      threads.forEach((t) => {
-        const rest = (x * t.nx + y * t.ny) * 0.1;
-        t.v = (t.v + (rest - t.a) * 0.3) * damping;
-        t.a += t.v;
-        if (Math.abs(rest - t.a) + Math.abs(t.v) < 0.05) { t.a = rest; t.v = 0; } else ringing = true;
-      });
-      return ringing;
-    }
-    function drawThreads() {
-      threads.forEach((t) => {
-        const a = Math.abs(t.a) < 0.05 ? 0 : Math.round(t.a * 10) / 10;
-        if (a === t.shown) return;
-        t.shown = a;
-        // A quadratic's middle sits halfway to its control point, so 2a bows it by a
-        const qx = (t.ax + t.bx) / 2 + t.nx * a * 2;
-        const qy = (t.ay + t.by) / 2 + t.ny * a * 2;
-        t.el.setAttribute('d', a ? `${t.head}Q${qx.toFixed(1)} ${qy.toFixed(1)} ${t.tail}` : t.d);
-      });
-    }
-
-    // Strikes thread t at w (0 at A … 1 at B) with a kick along its normal
-    function ring(t, kick, w = 0.5) {
-      if (reduceMotion.matches) return;
-      t.v += kick * Math.sin(Math.PI * Math.min(0.9, Math.max(0.1, w)));
-      wake();
-    }
-    // Plucked by hand: the spider feels it through the web and gives a start
-    function pluck(t, kick, w) {
-      if (reduceMotion.matches) return;
-      ring(t, kick, w);
-      vx += t.nx * kick * 0.15;
-      vy += t.ny * kick * 0.15 + Math.abs(kick) * 0.1;
-      learn('pluck');
-    }
-    // How far point p is off thread t (+ along n), and how far along it (0 at A … 1 at B)
-    const side = (t, p) => (p.x - t.ax) * t.nx + (p.y - t.ay) * t.ny;
-    const along = (t, p) => ((p.x - t.ax) * (t.bx - t.ax) + (p.y - t.ay) * (t.by - t.ay)) / (t.len * t.len);
-
-    // A pointer moving from → to strums any thread it crosses, harder the faster it goes
-    function strum(from, to) {
-      threads.forEach((t) => {
-        const s1 = side(t, from);
-        const s2 = side(t, to);
-        if (s1 * s2 >= 0) return;
-        const u = s1 / (s1 - s2);
-        const w = along(t, { x: from.x + (to.x - from.x) * u, y: from.y + (to.y - from.y) * u });
-        if (w > 0 && w < 1) pluck(t, Math.sign(s2) * Math.min(16, Math.max(4, Math.abs(s2 - s1) * 0.35)), w);
-      });
-    }
-
-    // How close the segment a→b passes to point c
-    function passBy(a, b, c) {
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const u = Math.min(1, Math.max(0, ((c.x - a.x) * dx + (c.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
-      return Math.hypot(a.x + dx * u - c.x, a.y + dy * u - c.y);
-    }
-
-    // A fast swipe close by makes it duck away and pull its legs in (style.css: .is-startled)
-    function startle(p) {
-      const dx = C.x + x - p.x;
-      const dy = C.y + y - p.y;
-      const d = Math.hypot(dx, dy) || 1;
-      tx = (dx / d) * 32;
-      ty = (dy / d) * 32;
-      root.classList.add('is-startled');
-      clearTimeout(startled);
-      startled = setTimeout(calm, 520);
-      calmAt = performance.now() + 1600;
-      wake();
-    }
-    function calm() {
-      clearTimeout(startled);
-      startled = 0;
-      root.classList.remove('is-startled');
-      if (drag) return;
-      tx = lean.x;
-      ty = lean.y;
-      wake();
-    }
-
-    // A hard snap-back shakes the words too (style.css: .is-trembling); --tremor is how far
-    function tremor(strength) {
-      if (!statement || reduceMotion.matches) return;
-      statement.style.setProperty('--tremor', `${(1.5 + strength * 2.5).toFixed(1)}px`);
-      statement.classList.remove('is-trembling');
-      void statement.offsetWidth; // restart it if it's still going
-      statement.classList.add('is-trembling');
-    }
-
-    // Left alone (on screen, no pointer over the section) it fidgets every few seconds:
-    // waves a front leg, looks about, or tugs on its web
-    function scheduleFidget() {
-      clearTimeout(idle);
-      if (onScreen && !reduceMotion.matches) idle = setTimeout(fidget, 2500 + Math.random() * 3500);
-    }
-    function fidget() {
-      if (live() && !drag && !hovering && !startled && !document.hidden) {
-        const pick = Math.random();
-        const leg = legs[Math.round(Math.random())]; // one of the front pair
-        if (pick < 0.4 && leg && leg.animate) {
-          const s = (parseFloat(leg.style.getPropertyValue('--s')) || 9) * -1.6;
-          leg.animate({ rotate: ['0deg', `${s}deg`, '0deg', `${s}deg`, '0deg'] },
-            { duration: 560, easing: 'ease-in-out' });
-        } else if (pick < 0.75) {
-          tx = (Math.random() < 0.5 ? -1 : 1) * (10 + Math.random() * 8);
-          ty = Math.random() * 8 - 5;
-          settleAfter(900 + Math.random() * 700);
-        } else {
-          ty = 14;
-          threads.forEach((t) => ring(t, 3));
-          settleAfter(220);
-        }
-        wake();
-      }
-      scheduleFidget();
-    }
-    function settleAfter(ms) {
-      clearTimeout(fidgetEnd);
-      fidgetEnd = setTimeout(() => {
-        if (drag || hovering) return;
-        tx = ty = 0;
-        wake();
-      }, ms);
-    }
-
-    // The hint teaches one move at a time, then gets out of the way
-    const lessons = { drag: 'Drag the spider' };
-    if (!reduceMotion.matches) lessons.pluck = 'Pluck the web';
-    let hintTimer = 0;
-    function learn(move) {
-      if (!(move in lessons)) return;
-      delete lessons[move];
-      const next = Object.values(lessons)[0];
-      if (!hint || next === hint.textContent) return;
-      root.classList.add('is-hint-off');
-      clearTimeout(hintTimer);
-      if (next) {
-        hintTimer = setTimeout(() => {
-          hint.textContent = next;
-          root.classList.remove('is-hint-off');
-        }, 1400);
-      }
-    }
-
-    // Live only once the scroll animation has finished drawing it
-    function syncLive() {
-      const p = reduceMotion.matches ? 1 : parseFloat(scrub?.style.getPropertyValue('--p') || '1');
-      const on = p > 0.72;
-      if (on === live()) return;
-      root.classList.toggle('is-live', on);
-      if (!on && !drag) { tx = ty = 0; wake(); }
-    }
-    // Once a frame, after initScrollEffects has written that frame's --p
-    let syncQueued = false;
-    window.addEventListener('scroll', () => {
-      if (syncQueued) return;
-      syncQueued = true;
-      requestAnimationFrame(() => {
-        syncQueued = false;
-        syncLive();
-      });
-    }, { passive: true });
-    syncLive();
-
-    // Mouse: it watches the pointer, leaning a little toward it; sweeping across the W
-    // strums it, and a fast swipe right past the spider startles it
-    if (finePointer.matches && scrub) {
-      let last = null; // the previous pointer sample
-      scrub.addEventListener('pointerenter', () => { hovering = true; last = null; });
-      scrub.addEventListener('pointermove', (e) => {
-        hovering = true;
-        if (drag || !live() || reduceMotion.matches) { last = null; return; }
-        const p = toSvg(e);
-        const now = performance.now();
-        if (last) {
-          strum(last.p, p);
-          const speed = Math.hypot(e.clientX - last.cx, e.clientY - last.cy) / Math.max(4, now - last.t);
-          if (speed > 2 && now > calmAt && passBy(last.p, p, { x: C.x + x, y: C.y + y }) < 130) startle(p);
-        }
-        last = { p, cx: e.clientX, cy: e.clientY, t: now };
-        const dx = p.x - C.x;
-        const dy = p.y - C.y;
-        const d = Math.hypot(dx, dy) || 1;
-        const reach = Math.min(26, d * 0.07);
-        lean = { x: (dx / d) * reach, y: (dy / d) * reach };
-        if (!startled) {
-          tx = lean.x;
-          ty = lean.y;
-        }
-        wake();
-      });
-      scrub.addEventListener('pointerleave', () => {
-        hovering = false;
-        last = null;
-        lean = { x: 0, y: 0 };
-        if (drag || startled) return;
-        tx = ty = 0;
-        wake();
-      });
-    }
-
-    // A tap on (or near) one of the W's outer threads plucks it
-    svg.addEventListener('pointerdown', (e) => {
-      if (!live() || e.button > 0 || e.target.closest('.spider__bug')) return;
-      const p = toSvg(e);
-      let hit = null;
-      let gap = 60; // how near a thread counts, in viewBox units
-      threads.forEach((t) => {
-        const off = Math.abs(side(t, p));
-        const w = along(t, p);
-        if (w > 0 && w < 1 && off < gap) { hit = t; gap = off; }
-      });
-      if (hit) pluck(hit, side(hit, p) > 0 ? -12 : 12, along(hit, p));
-    });
-
-    bug.addEventListener('pointerdown', (e) => {
-      if (!live() || e.button > 0) return;
-      e.preventDefault();
-      bug.setPointerCapture(e.pointerId);
-      if (startled) calm();
-      clearTimeout(fidgetEnd);
-      const p = toSvg(e);
-      drag = { id: e.pointerId, gx: p.x - x, gy: p.y - y, sx: p.x, sy: p.y, moved: false };
-      root.classList.add('is-dragging');
-      learn('drag');
-      wake();
-    });
-    bug.addEventListener('pointermove', (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const p = toSvg(e);
-      const nx = p.x - drag.gx;
-      const ny = p.y - drag.gy;
-      // The further it's pulled, the harder the thread pulls back
-      const d = Math.hypot(nx, ny);
-      const k = d ? (REACH * Math.tanh(d / REACH)) / d : 0;
-      tx = nx * k;
-      ty = ny * k;
-      if (Math.hypot(p.x - drag.sx, p.y - drag.sy) > 6) drag.moved = true;
-      wake();
-    });
-    const release = (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      if (!drag.moved && !reduceMotion.matches) vy -= 16; // a tap makes it hop
-      // Let go from far out, it snaps back: the W twangs and the statement shivers
-      const pulled = Math.hypot(x, y);
-      if (drag.moved && pulled > 60) {
-        threads.forEach((t) => ring(t, -Math.sign(x * t.nx + y * t.ny) * pulled * 0.06));
-        tremor(pulled / REACH);
-      }
-      drag = null;
-      tx = lean.x;
-      ty = lean.y;
-      root.classList.remove('is-dragging');
-      wake();
-    };
-    bug.addEventListener('pointerup', release);
-    bug.addEventListener('pointercancel', release);
-
-    // Fidgets only while it's on screen
-    if (onScreen) scheduleFidget();
-    else {
-      new IntersectionObserver(([entry]) => {
-        onScreen = entry.isIntersecting;
-        if (onScreen) scheduleFidget();
-        else clearTimeout(idle);
-      }).observe(root);
-    }
-  }
-
-  /* ---------- Our Services: the spider walks a web with depth ---------- */
-  // The web is a shallow bowl in three dimensions, drawn into [data-services-silk] (viewBox
-  // -300…300, hub at 0 0): 12 spokes that curve down from the rim to the hub, which sits
-  // DEPTH behind it, and 8 rings that step back with them and dip between the spokes. There
-  // is no canvas and no 3D library: each thread is one SVG path whose few points project()
-  // turns and gives perspective, and the paths are only rewritten while the view is
-  // changing, so a web that's sitting still costs nothing.
-  // The bowl always leans toward wherever the spider is, which brings the service it's on
-  // nearest; with a mouse it also gives a little under the pointer. The service points, the
-  // number in the hub and the spider are ordinary elements, moved to where their spot on
-  // the bowl lands on the page, so their text stays flat-on and sharp.
-  // Each service point sits on the ring of radius PATH_R at its angle --a (CSS places the
-  // buttons from the same angle, flat; redraw() moves them from there). Scrolling through
-  // the section moves from one service to the next; each change walks the spider round that
-  // ring to it, laying a thread behind it, rolls the number in the hub and shows its panel.
-  // The spider rides a critically damped spring, timed in seconds rather than frames, so it
-  // eases into and out of every move at any frame rate; it turns round instead of flipping,
-  // its legs step with the ground it covers, and it's placed with a transform, so it glides
-  // between pixels instead of jumping from one to the next.
-  function initServices() {
-    const root = $('[data-services]');
-    if (!root) return;
-    const web = $('.services__web', root);
-    const silk = $('[data-services-silk]', root);
-    const spider = $('[data-services-spider]', root);
-    const count = $('[data-services-count]', root);
-    const panelBox = $('.services__panels', root);
-    const tabs = $$('[data-service-tab]', root);
-    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
-    if (!web || !silk || !spider || !tabs.length) return;
-
-    const SPOKES = 12;
-    const HUB_R = 58;
-    const RIM_R = 296; // where the spokes end
-    const PATH_R = 195;
-    const RINGS = [84, 112, 140, 168, PATH_R, 224, 254, 284];
-    const SAG = 0.955; // how far each span between two spokes dips toward the hub
-    // The bowl, in the web's own units: x to the right, y down, z toward the viewer
-    const DEPTH = 190; // how far behind the rim its middle sits
-    const CAMERA = 720; // the viewer's distance: nearer means stronger perspective
-    const LEAN = 0.34; // how far it leans toward the spider, in radians (about 19°)
-    const TILT = 0.13; // how far it gives under the pointer, edge to middle (about 7°)
-    const FIT = 0.9; // drawn a little smaller, so the leaning rim stays inside its box
-    const depth = (r) => -DEPTH * (1 - (r / RIM_R) ** 2); // a dish: level at the rim, deepest at the hub
-    const PIVOT = depth(PATH_R); // it turns about the level of the ring the spider walks
-    const f = (n) => n.toFixed(1);
-    const at = (r, deg) => [r * Math.cos((deg * Math.PI) / 180), r * Math.sin((deg * Math.PI) / 180)];
-
-    // The view: the direction the bowl leans in (leanX, leanY; that side comes toward the
-    // viewer) and how far, set by aimView(). project() turns a point of the bowl about PIVOT
-    // and gives it perspective. It leaves its answer in px, py (web units on the flat page)
-    // and pk (how big things are drawn there) rather than making an array for every point.
-    let leanX = 1;
-    let leanY = 0;
-    let sinL = 0;
-    let cosL = 1;
-    let px = 0;
-    let py = 0;
-    let pk = 1;
-    const project = (x, y, z) => {
-      const along = x * leanX + y * leanY; // across the bowl, toward the leaning side
-      const across = y * leanX - x * leanY; // at right angles to that, which the lean leaves alone
-      const deep = z - PIVOT;
-      const turned = along * cosL - deep * sinL;
-      pk = (FIT * CAMERA) / (CAMERA - (along * sinL + deep * cosL));
-      px = (turned * leanX - across * leanY) * pk;
-      py = (turned * leanY + across * leanX) * pk;
-    };
-
-    // Every thread is one path of curves. Its points are kept as x, y, z triples (a start,
-    // then control-and-end pairs) and redraw() projects them into the path's d.
-    const NS = 'http://www.w3.org/2000/svg';
-    const threads = [];
-    const thread = (cls, pts, i) => {
-      const el = document.createElementNS(NS, 'path');
-      el.setAttribute('class', cls);
-      el.setAttribute('pathLength', '1');
-      if (i !== undefined) el.style.setProperty('--i', i);
-      silk.append(el);
-      if (pts) {
-        el.style.stroke = 'url(#services-depth)'; // set here, not in style.css, where "#…" would point into the stylesheet
-        threads.push({ el, pts });
-      }
-      return el;
-    };
-    const on = (r, deg) => [...at(r, deg), depth(r)]; // a point on the bowl
-    // A ring: its corners on the spokes and, between each pair, a control point bow of the
-    // way out, so a bow under 1 dips every span toward the hub
-    const ringPts = (r, bow) => {
-      const pts = on(r, 0);
-      for (let k = 1; k <= SPOKES; k++) pts.push(...on(r * bow, ((k - 0.5) * 360) / SPOKES), ...on(r, (k * 360) / SPOKES));
-      return pts;
-    };
-    // Two things make the threads read as near or far. Those further down the bowl are
-    // drawn a little fainter (shade), and every thread is stroked with one gradient that
-    // runs across the web the way it leans, full strength on the near side and fading
-    // toward the far one; draw() only has to re-aim that gradient.
-    const shade = (r) => (0.55 + 0.45 * ((r - HUB_R) / (RIM_R - HUB_R))).toFixed(2);
-    silk.textContent = '';
-    const fade = document.createElementNS(NS, 'linearGradient');
-    fade.id = 'services-depth';
-    fade.setAttribute('gradientUnits', 'userSpaceOnUse');
-    const farStop = document.createElementNS(NS, 'stop');
-    const nearStop = document.createElementNS(NS, 'stop');
-    nearStop.setAttribute('offset', 1);
-    [farStop, nearStop].forEach((stop) => stop.setAttribute('stop-color', 'currentColor'));
-    fade.append(farStop, nearStop);
-    silk.append(fade);
-
-    thread('s-hub', ringPts(HUB_R, 1 / Math.cos(Math.PI / SPOKES))); // bowed out instead: a round hub
-    for (let k = 0; k < SPOKES; k++) {
-      const deg = (k * 360) / SPOKES;
-      // The dish's slope is a parabola, which a single curve draws exactly: its control
-      // point is halfway out, at the depth where the slopes at the two ends meet
-      thread('s-spoke', [...on(HUB_R, deg), ...at((HUB_R + RIM_R) / 2, deg), -DEPTH * (1 - HUB_R / RIM_R), ...on(RIM_R, deg)], k);
-    }
-    RINGS.forEach((r, i) => {
-      thread(`s-ring${r === PATH_R ? ' s-path' : ''}`, ringPts(r, SAG), i).setAttribute('stroke-opacity', r === PATH_R ? 1 : shade(r));
-    });
-    const trail = thread('services__trail');
-    const drop = document.createElementNS(NS, 'line');
-    drop.setAttribute('class', 'services__drop is-gone');
-    ['x1', 'x2'].forEach((name) => drop.setAttribute(name, 0));
-    ['y1', 'y2'].forEach((name) => drop.setAttribute(name, -300));
-    silk.append(drop);
-
-    // The logo's spider: three left legs [path, pivot x, pivot y], mirrored for the right
-    const legs = [
-      ['M352 254C322 240 308 205 316 170C320 155 326 145 332 138', 352, 254],
-      ['M346 280C315 272 285 255 278 228C274 212 271 200 270 188', 346, 280],
-      ['M352 318C335 328 326 345 327 368C328 388 334 400 342 410', 352, 318]
-    ];
-    const mirror = (d) => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (m, x, y) => `${775 - x} ${y}`);
-    spider.innerHTML = '<svg viewBox="255 125 265 300">' +
-      legs.map(([d, x, y], i) => {
-        const swing = i % 2 ? -9 : 9;
-        return `<path class="services__leg" style="--o: ${x}px ${y}px; --s: ${swing}deg" d="${d}"/>` +
-          `<path class="services__leg" style="--o: ${775 - x}px ${y}px; --s: ${-swing}deg" d="${mirror(d)}"/>`;
-      }).join('') +
-      '<path class="services__body" fill-rule="evenodd" d="M347 244A40 40 0 0 1 427 244L427 318A40 40 0 0 1 347 318Z' +
-      'M373 249A14 20 0 1 0 401 249A14 20 0 1 0 373 249ZM374 318A13 15 0 1 0 400 318A13 15 0 1 0 374 318Z"/>' +
-      // its Santa hat, in December (assets/xmas-hat.svg, drawn in this same space)
-      (document.documentElement.dataset.season === 'christmas'
-        ? '<image class="xmas-hat" href="assets/xmas-hat.svg" x="334" y="100" width="146" height="128"/>' : '') +
-      '</svg>';
-
-    // A point on the walked ring, p = 0…1 of the way round from angle 0 (clockwise on screen),
-    // as it looks now: like project(), it leaves where that is in px, py and its size in pk.
-    // It follows the same curves as the drawn ring, so the spider stays on the thread.
-    const BOW_DEEP = depth(PATH_R * SAG) - PIVOT; // how much deeper the middle of a span dips
-    const ringPoint = (p) => {
-      const u = (((p % 1) + 1) % 1) * SPOKES;
-      const k = Math.floor(u);
-      const t = u - k;
-      const [x0, y0] = at(PATH_R, (k * 360) / SPOKES);
-      const [x1, y1] = at(PATH_R, ((k + 1) * 360) / SPOKES);
-      const [cx, cy] = at(PATH_R * SAG, ((k + 0.5) * 360) / SPOKES);
-      const s = 1 - t;
-      project(s * s * x0 + 2 * s * t * cx + t * t * x1, s * s * y0 + 2 * s * t * cy + t * t * y1, PIVOT + 2 * s * t * BOW_DEEP);
-    };
-    // Which way the spider faces when heading round the ring in direction dir (±1), as the
-    // ring looks now; 0 = up
-    const facing = (p, dir) => {
-      ringPoint(p);
-      const x0 = px;
-      const y0 = py;
-      ringPoint(p + dir * 0.002);
-      return (Math.atan2(px - x0, -(py - y0)) * 180) / Math.PI;
-    };
-    const stops = tabs.map((tab) => (((parseFloat(tab.style.getPropertyValue('--a')) || 0) % 360) + 360) % 360 / 360);
-    const spots = stops.map((p) => at(PATH_R, p * 360)); // where the CSS puts each service point, flat
-    const hub = count?.parentElement; // the number's box, which follows the hub
-    // Placed with a transform, in pixels of the web's current size, so moving it never
-    // re-lays out the page and it can sit between pixels; k is its size at that depth
-    let size = web.clientWidth || 560;
-    const place = (x, y, h, k) => {
-      spider.style.transform = `translate3d(${((0.5 + x / 600) * size).toFixed(2)}px, ${((0.5 + y / 600) * size).toFixed(2)}px, 0) translate(-50%, -52%) rotate(${h.toFixed(2)}deg) scale(${k.toFixed(3)})`;
-    };
-
-    let current = 0;
-    let landed = false; // until the spider has dropped onto the web
-    let dropping = false; // while it's on its way down
-
-    // Its motion. pos (0…1 round the ring) chases aim on a critically damped spring. Walking
-    // to a service, aim itself travels to goal at a steady CRUISE (laps a second), so a long
-    // walk has a cruising pace; scrubbed by the scroll, aim is simply the goal. from is where
-    // the thread it's laying starts.
-    const K = 70;
-    const C = 2 * Math.sqrt(K);
-    const CRUISE = 0.35;
-    const wrap = (d) => d - Math.round(d); // the shorter way round, -0.5…0.5
-    let pos = stops[0];
-    let vel = 0;
-    let goal = pos;
-    let aim = pos;
-    let from = pos;
-    let cruising = false;
-    let heading = 1; // +1 clockwise, -1 anticlockwise
-    let phase = 0; // where its legs are in their stride
-    let stride = 0; // 0 standing still … 1 walking
-    let frame = 0;
-    let last = 0;
-    // The pointer's tilt, in radians each way; tick() eases it toward its goal
-    let tiltX = 0;
-    let tiltY = 0;
-    let tiltGoalX = 0;
-    let tiltGoalY = 0;
-    // The thread last laid: where it starts and how far round it runs (it's kept while it fades)
-    let trailFrom = pos;
-    let trailLen = 0;
-
-    // Points the view: the bowl leans toward the spider, plus whatever the pointer adds
-    function aimView() {
-      const a = pos * 2 * Math.PI;
-      const vx = LEAN * Math.cos(a) + tiltX;
-      const vy = LEAN * Math.sin(a) + tiltY;
-      const lean = Math.hypot(vx, vy);
-      leanX = lean > 1e-6 ? vx / lean : 1;
-      leanY = lean > 1e-6 ? vy / lean : 0;
-      sinL = Math.sin(lean);
-      cosL = Math.cos(lean);
-    }
-    aimView();
-    let angle = facing(pos, 1); // the way it's drawn facing, which turns toward heading
-
-    // Plots everything as the view now has it: every thread, the service points, the number
-    // in the hub, and (once it has landed) the spider and the thread it's laying
-    function draw() {
-      aimView();
-      // the gradient runs from the far side to the near one, and fades more the more it leans
-      const reach = RIM_R * FIT;
-      fade.setAttribute('x1', f(-leanX * reach));
-      fade.setAttribute('y1', f(-leanY * reach));
-      fade.setAttribute('x2', f(leanX * reach));
-      fade.setAttribute('y2', f(leanY * reach));
-      const farOp = Math.max(0.3, 1 - 1.9 * sinL);
-      farStop.setAttribute('stop-opacity', farOp.toFixed(2));
-      for (const { el, pts } of threads) {
-        project(pts[0], pts[1], pts[2]);
-        let d = `M${f(px)} ${f(py)}`;
-        for (let j = 3; j < pts.length; j += 6) {
-          project(pts[j], pts[j + 1], pts[j + 2]);
-          d += `Q${f(px)} ${f(py)}`;
-          project(pts[j + 3], pts[j + 4], pts[j + 5]);
-          d += ` ${f(px)} ${f(py)}`;
-        }
-        el.setAttribute('d', d);
-      }
-      // The service points keep their flat 44px target, and are only moved from their flat
-      // places with translate, so nothing is laid out again. How far round the bowl each one
-      // has gone is passed to style.css instead: --k is how big that spot is drawn at its
-      // depth, which sizes the point and its name, and --f how much of the silk's tone
-      // reaches it, which the dot takes, so the near points come forward and the far ones
-      // sit back into the web. The names keep their full strength, whatever their depth.
-      const unit = size / 600;
-      const dim = Math.max(0.55, farOp); // they never go as faint as the far silk
-      spots.forEach(([x, y], i) => {
-        project(x, y, PIVOT);
-        const tab = tabs[i];
-        tab.style.translate = `calc(-50% + ${((px - x) * unit).toFixed(2)}px) calc(-50% + ${((py - y) * unit).toFixed(2)}px)`;
-        tab.style.setProperty('--k', (pk / FIT).toFixed(3));
-        const near = (x * leanX + y * leanY) / PATH_R; // -1 right away … 1 nearest
-        tab.style.setProperty('--f', (dim + (1 - dim) * (0.5 + 0.5 * near)).toFixed(3));
-      });
-      if (hub) {
-        project(0, 0, depth(0));
-        hub.style.translate = `${(px * unit).toFixed(2)}px ${(py * unit).toFixed(2)}px`;
-        hub.style.scale = (pk * cosL).toFixed(3);
-      }
-      if (!landed) return; // still to drop in: until then the intro places it
-
-      ringPoint(pos);
-      place(px, py, angle, pk);
-      spider.style.setProperty('--g', (Math.sin(phase) * stride).toFixed(3));
-      const len = wrap(pos - from);
-      const laying = Math.abs(len) > 0.003;
-      trail.classList.toggle('is-on', laying); // off, the last thread fades
-      if (laying) {
-        trailFrom = from;
-        trailLen = len;
-      }
-      // Its thread is plotted afresh as well (a point every 5° round the ring), so it stays
-      // on the ring while the view turns, even the last one as it fades
-      if (trailLen) {
-        const steps = Math.max(2, Math.ceil(Math.abs(trailLen) * 72));
-        let d = '';
-        for (let j = 0; j <= steps; j++) {
-          ringPoint(trailFrom + (trailLen * j) / steps);
-          d += `${j ? 'L' : 'M'}${f(px)} ${f(py)}`;
-        }
-        trail.setAttribute('d', d);
-      }
-    }
-
-    function tick(now) {
-      frame = 0;
-      const dt = last ? Math.min(1 / 30, (now - last) / 1000) : 1 / 60;
-      last = now;
-      if (cruising) {
-        const d = wrap(goal - aim);
-        const step = CRUISE * dt;
-        aim = Math.abs(d) <= step ? goal : aim + Math.sign(d) * step;
-      } else {
-        aim = goal;
-      }
-      const disp = wrap(aim - pos);
-      vel += (K * disp - C * vel) * dt;
-      const move = vel * dt;
-      pos += move;
-      const speed = Math.abs(vel);
-      if (speed > 0.004) heading = vel < 0 ? -1 : 1;
-      // the pointer's tilt eases in and out
-      const ease = 1 - Math.exp(-dt * 6);
-      tiltX += (tiltGoalX - tiltX) * ease;
-      tiltY += (tiltGoalY - tiltY) * ease;
-      const level = Math.abs(tiltGoalX - tiltX) + Math.abs(tiltGoalY - tiltY) < 4e-4;
-      aimView(); // before asking which way it faces: that depends on the view
-      // turn toward the way it's going, the short way round, rather than flipping at once
-      const turn = ((facing(pos, heading) - angle + 540) % 360) - 180;
-      angle += turn * (1 - Math.exp(-dt * 14));
-      // the legs step with the ground covered, and swing as wide as the pace calls for
-      phase += Math.abs(move) * 230;
-      stride += (Math.min(1, speed / 0.05) - stride) * (1 - Math.exp(-dt * 10));
-      const done = level && aim === goal && Math.abs(disp) < 2e-5 && speed < 5e-4 && Math.abs(turn) < 0.2 && stride < 0.01;
-      if (done) {
-        pos = aim;
-        vel = 0;
-        stride = 0;
-        tiltX = tiltGoalX;
-        tiltY = tiltGoalY;
-        if (cruising) {
-          cruising = false;
-          from = pos; // arrived: the thread it laid fades
-        }
-      }
-      draw();
-      if (done) last = 0;
-      else frame = requestAnimationFrame(tick);
-    }
-    const wake = () => { if (!frame) frame = requestAnimationFrame(tick); };
-
-    // With reduced motion it doesn't walk: it's simply at the service
-    function jump(to) {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      last = 0;
-      pos = aim = goal = from = to;
-      vel = 0;
-      stride = 0;
-      cruising = false;
-      aimView();
-      angle = facing(pos, heading);
-      draw();
-    }
-
-    function walkTo(target) {
-      if (reduceMotion.matches) { jump(target); return; }
-      from = pos;
-      goal = target;
-      cruising = true;
-      wake();
-    }
-
-    // Before the spider has landed, choosing a service still turns the web to it, so the
-    // spider drops onto a web that's already facing the right way
-    function turnTo(target) {
-      if (dropping) return; // it's on its way down to a spot: leave the web as it is
-      if (reduceMotion.matches) { jump(target); return; }
-      goal = target;
-      cruising = false;
-      wake();
-    }
-
-    // The number in the hub rolls the way the scroll is going (--dir); a newer number always
-    // replaces one still on its way, so quick scrolling can't leave the wrong one showing
-    let rollTimer = 0;
-    function rollCount(text, dir) {
-      if (!count) return;
-      clearTimeout(rollTimer);
-      if (reduceMotion.matches) { count.textContent = text; return; }
-      count.style.setProperty('--dir', dir);
-      count.classList.remove('is-in');
-      count.classList.add('is-out');
-      rollTimer = setTimeout(() => {
-        count.textContent = text;
-        count.classList.replace('is-out', 'is-in');
-        void count.offsetWidth; // start the roll in from the other side
-        count.classList.remove('is-in');
-      }, 200);
-    }
-
-    function select(i) {
-      if (i < 0 || i === current) return;
-      const dir = i > current ? 1 : -1;
-      current = i;
-      panelBox?.style.setProperty('--dir', dir); // which way the panels slide (style.css)
-      tabs.forEach((tab, j) => {
-        const on = j === i;
-        tab.classList.toggle('is-active', on);
-        tab.setAttribute('aria-selected', String(on));
-        tab.tabIndex = on ? 0 : -1;
-      });
-      panels.forEach((panel, j) => {
-        if (!panel) return;
-        panel.classList.toggle('is-active', j === i);
-        if (pinned()) panel.inert = j !== i; // stacked panels all stay readable
-      });
-      rollCount(String(i + 1).padStart(2, '0'), dir);
-      // Before it lands, the web turns and it drops onto the right one; pinned, the scroll
-      // walks it (scrubTo)
-      if (!landed) turnTo(stops[i]);
-      else if (!pinned()) walkTo(stops[i]);
-    }
-
-    // Pinned, the spider is walked by the scroll itself, so even a short scroll visibly moves
-    // it: it rests on each service for HOLD of the scroll either side, then heads for the
-    // next, and is exactly halfway there when the panel changes. The spring eases it after
-    // the point the scroll sets, laying a thread from the service it left.
-    const HOLD = 0.2;
-    function scrubTo(p) {
-      if (!landed || tabs.length < 2) return;
-      if (reduceMotion.matches) { jump(stops[current]); return; }
-      const v = Math.min(tabs.length - 1, Math.max(0, p * tabs.length - 0.5));
-      const i = Math.min(tabs.length - 2, Math.floor(v));
-      const k = Math.min(1, Math.max(0, (v - i - HOLD) / (1 - 2 * HOLD)));
-      from = stops[i];
-      goal = from + wrap(stops[i + 1] - from) * k * k * (3 - 2 * k);
-      cruising = false;
-      wake();
-    }
-
-    // Scrolling picks the service. Wide, tall screens pin the section (.is-pinned, style.css)
-    // and share its scroll out evenly between the services; narrower ones stack the panels
-    // under a sticky web, and the panel passing the lower part of the screen is the one.
-    const section = root.closest('.services') || root;
-    const roomy = window.matchMedia('(min-width: 960px) and (min-height: 620px)');
-    const pinned = () => section.classList.contains('is-pinned');
-    section.style.setProperty('--steps', tabs.length);
-
-    let queued = false;
-    function fromScroll() {
-      queued = false;
-      if (!pinned()) return;
-      const r = section.getBoundingClientRect();
-      const range = r.height - window.innerHeight;
-      if (range <= 0) return;
-      const p = Math.min(0.9999, Math.max(0, -r.top / range));
-      select(Math.floor(p * tabs.length));
-      scrubTo(p);
-    }
-    const onScroll = () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(fromScroll);
-    };
-    function setMode() {
-      section.classList.toggle('is-pinned', roomy.matches);
-      panels.forEach((panel, j) => { if (panel) panel.inert = pinned() && j !== current; });
-      onScroll();
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    roomy.addEventListener('change', setMode);
-    if ('IntersectionObserver' in window) {
-      const band = new IntersectionObserver((entries) => entries.forEach((entry) => {
-        if (!pinned() && entry.isIntersecting) select(panels.indexOf(entry.target));
-      }), { rootMargin: '-62% 0px -36% 0px' });
-      panels.forEach((panel) => panel && band.observe(panel));
-    }
-    setMode();
-
-    // Choosing a service scrolls to its place, so the page and the web always agree; the
-    // spider walks there as the page goes by
-    function go(i) {
-      const behavior = reduceMotion.matches ? 'auto' : 'smooth';
-      if (pinned()) {
-        const r = section.getBoundingClientRect();
-        const range = r.height - window.innerHeight;
-        window.scrollTo({ top: window.scrollY + r.top + ((i + 0.5) / tabs.length) * range, behavior });
-      } else {
-        panels[i]?.scrollIntoView({ block: 'center', behavior });
-      }
-    }
-    tabs.forEach((tab, i) => tab.addEventListener('click', () => go(i)));
-    $('.services__nodes', root)?.addEventListener('keydown', (e) => {
-      const steps = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-      let next = null;
-      if (e.key in steps) next = (current + steps[e.key] + tabs.length) % tabs.length;
-      else if (e.key === 'Home') next = 0;
-      else if (e.key === 'End') next = tabs.length - 1;
-      if (next === null) return;
-      e.preventDefault();
-      go(next);
-      tabs[next].focus({ preventScroll: true });
-    });
-
-    // The web gives under the pointer (the side it's over sinks back a little, on top of the
-    // lean toward the spider), and shivers when a point is touched
-    if (finePointer.matches) {
-      web.addEventListener('pointermove', (e) => {
-        if (reduceMotion.matches) return;
-        const r = web.getBoundingClientRect();
-        tiltGoalX = ((e.clientX - r.left) / r.width - 0.5) * -2 * TILT;
-        tiltGoalY = ((e.clientY - r.top) / r.height - 0.5) * -2 * TILT;
-        wake();
-      });
-      web.addEventListener('pointerleave', () => {
-        tiltGoalX = 0;
-        tiltGoalY = 0;
-        if (!reduceMotion.matches) wake();
-      });
-    }
-    tabs.forEach((tab) => tab.addEventListener('pointerenter', () => {
-      if (reduceMotion.matches || web.getAnimations().some((a) => a.id === 'shiver')) return;
-      web.animate([{ scale: '1' }, { scale: '1.012 0.988' }, { scale: '0.994 1.006' }, { scale: '1' }],
-        { duration: 700, easing: 'ease-out', id: 'shiver' });
-    }));
-
-    // Threads stay about a pixel wide whatever size the web is drawn at, and everything is
-    // plotted again for the new size (this first call is also what draws the web)
-    const fit = () => {
-      size = web.clientWidth || size;
-      silk.style.setProperty('--sw', (600 / (silk.clientWidth || 600)).toFixed(3));
-      draw();
-    };
-    fit();
-    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(web);
-    else window.addEventListener('resize', fit);
-
-    // The first time it's on screen: the web spins (CSS), then the spider drops onto the
-    // service the scroll has reached on a thread, bounces and turns to face along the web
-    let introduced = false;
-    function land(spot) {
-      landed = true;
-      dropping = false;
-      pos = aim = goal = from = spot;
-      vel = 0;
-      heading = 1;
-      angle = 0; // it came down facing up; the spring turns it to face along the thread
-      spider.classList.add('is-ready');
-      if (reduceMotion.matches) {
-        aimView();
-        angle = facing(pos, heading);
-      }
-      draw();
-      if (pinned()) onScroll(); // the scroll takes over from here
-      else if (stops[current] !== spot) walkTo(stops[current]); // scrolled on while it was dropping
-      if (!reduceMotion.matches) wake();
-    }
-    function intro() {
-      introduced = true;
-      if (reduceMotion.matches) {
-        land(stops[current]);
-        return;
-      }
-      setTimeout(() => {
-        const spot = stops[current];
-        // The web finishes turning to that spot while the spider is on its way down to it
-        dropping = true;
-        goal = spot;
-        cruising = false;
-        wake();
-        const top = -300; // the web's top edge
-        const t0 = performance.now();
-        drop.classList.remove('is-gone');
-        spider.classList.add('is-ready');
-        const step = (now) => {
-          const t = Math.min(1, (now - t0) / 850);
-          const e = 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2; // a soft overshoot, then settles
-          aimView();
-          ringPoint(spot); // where it will land, as the web looks at this moment
-          const cy = top + (py - top) * e;
-          place(px, cy, 0, pk);
-          drop.setAttribute('x1', f(px));
-          drop.setAttribute('x2', f(px));
-          drop.setAttribute('y2', f(cy));
-          if (t < 1) {
-            requestAnimationFrame(step);
-            return;
-          }
-          drop.classList.add('is-gone');
-          land(spot);
-        };
-        requestAnimationFrame(step);
-      }, 650); // the spokes are out by then; it lands while the rings are still spinning
-    }
-    // Watched on the web itself, not the whole stage: on phones the stage also holds every
-    // panel, stacked, so 30% of it could be screens away and the spider would arrive late
-    if ('IntersectionObserver' in window) {
-      const seen = new IntersectionObserver((entries) => {
-        if (!introduced && entries.some((entry) => entry.isIntersecting)) {
-          seen.disconnect();
-          intro();
-        }
-      }, { threshold: 0.25 });
-      seen.observe(web);
-    } else {
-      intro();
-    }
   }
 
   /* ---------- Tech stack rows: drift, follow the scroll, slow under the pointer ---------- */
@@ -1951,43 +961,6 @@ const CUBE_CONFIG = {
   };
   const fmtLKR = (n) => `LKR ${n.toLocaleString('en-US')}`;
 
-  // The sale in CUBE_CONFIG.offer, or null when it isn't running. Its dates are Sri Lanka
-  // days (UTC+5:30), whatever the visitor's own clock says. ?christmas previews it, but only
-  // on this computer (localhost, 127.0.0.1 or a file), so no visitor can switch it on early.
-  const offer = (() => {
-    const o = CUBE_CONFIG.offer || {};
-    const percent = Number(o.percent) || 0;
-    const start = Date.parse(`${o.from}T00:00:00+05:30`);
-    const end = Date.parse(`${o.to}T00:00:00+05:30`) + 864e5; // midnight after the last day
-    if (!(percent > 0 && percent < 100) || Number.isNaN(start) || Number.isNaN(end)) return null;
-    const now = Date.now();
-    const local = ['localhost', '127.0.0.1', ''].includes(location.hostname);
-    const preview = local && /[?&]christmas\b/.test(location.search);
-    if (!(preview || (now >= start && now < end))) return null;
-    const day = (ms, opts) => new Date(ms).toLocaleDateString('en-GB', { ...opts, timeZone: 'Asia/Colombo' });
-    const last = end - 1;
-    const long = { day: 'numeric', month: 'long' };
-    const sameMonth = day(start, { month: 'long' }) === day(last, { month: 'long' });
-    // Dates stay on one line: non-breaking spaces, and word joiners around the dash, which
-    // browsers would otherwise break after
-    const keep = (t) => t.replace(/ /g, '\u00a0').replace(/–/g, '\u2060–\u2060');
-    const range = (opts) => keep(sameMonth
-      ? `${day(start, { day: 'numeric' })}–${day(last, opts)}`
-      : `${day(start, opts)} – ${day(last, opts)}`);
-    return {
-      name: o.name || 'Offer',
-      tag: o.tag || '',
-      percent,
-      dates: range(long), // "1–10 December"
-      short: range({ day: 'numeric', month: 'short' }), // "1–10 Dec"
-      first: keep(day(start, long)), // "1 December"
-      lastDay: keep(day(last, long)), // "10 December"
-      // Sri Lanka days left, today included; null in a preview before it starts
-      daysLeft: now < start ? null : Math.ceil((end - now) / 864e5),
-      off: (n) => Math.round((n * percent) / 100) // how much comes off n
-    };
-  })();
-
   const MAX_PAGES = 40;
   const est = {
     root: $('[data-estimator]'),
@@ -2033,8 +1006,7 @@ const CUBE_CONFIG = {
     // Percentage add-ons (rush delivery) are a share of everything else one-time
     const percents = picked.filter((o) => o.percent)
       .map((o) => ({ o, amount: Math.round((onceBase * o.percent) / 100) }));
-    const onceFull = onceBase + percents.reduce((total, p) => total + p.amount, 0);
-    const discount = offer && onceFull ? offer.off(onceFull) : 0; // the offer covers one-time work only
+    const once = onceBase + percents.reduce((total, p) => total + p.amount, 0);
     return {
       type,
       custom,
@@ -2045,9 +1017,7 @@ const CUBE_CONFIG = {
       picked,
       cost,
       percents,
-      onceFull, // one-time total before the offer
-      discount,
-      once: onceFull - discount, // one-time total to pay
+      once,
       monthly: sum(picked.filter((o) => o.monthly)),
       from: Boolean(type && type.from) || picked.some((o) => o.from),
       any: Boolean(type || picked.length)
@@ -2089,21 +1059,14 @@ const CUBE_CONFIG = {
       ? [`${o.name} (${e.pages} page${e.pages === 1 ? '' : 's'} × ${fmtLKR(o.price)})`, fmtLKR(e.cost(o))]
       : [o.name, o.priceText]));
     e.percents.forEach(({ o, amount }) => rows.push([`${o.name} (+${o.percent}%)`, fmtLKR(amount)]));
-    if (e.discount) {
-      rows.push([`${offer.name}: ${offer.percent}% off one-time work`, `− ${fmtLKR(e.discount)}`, 'is-offer']);
-    }
     return rows;
   }
 
-  // One line for the total, e.g. "LKR 55,000 one-time + LKR 5,000 / mo", or with an offer
-  // running "LKR 49,500 one-time, with the Christmas offer (10% off, was LKR 55,000) + …"
+  // One line for the total, e.g. "LKR 55,000 one-time + LKR 5,000 / mo"
   function estimateText(e) {
     const parts = [];
     if (e.custom) parts.push('Custom retainer (quoted after a discovery call)');
-    if (e.once) {
-      parts.push(`${fmtLKR(e.once)} one-time${e.discount
-        ? `, with the ${offer.name} (${offer.percent}% off, was ${fmtLKR(e.onceFull)})` : ''}`);
-    }
+    if (e.once) parts.push(`${fmtLKR(e.once)} one-time`);
     if (e.monthly) parts.push(`${fmtLKR(e.monthly)} / mo`);
     return parts.join(' + ');
   }
@@ -2221,13 +1184,6 @@ const CUBE_CONFIG = {
       monthlyEl.hidden = !(e.monthly && (e.once || e.custom));
       monthlyEl.textContent = `plus ${fmtLKR(e.monthly)} / month`;
     }
-    // With an offer running: the one-time total before it, struck out above the total after it
-    const wasEl = $('[data-estimate-was]', est.root);
-    if (wasEl) {
-      wasEl.hidden = !e.discount;
-      const full = $('[data-estimate-full]', wasEl);
-      if (full && e.discount) full.textContent = fmtLKR(e.onceFull);
-    }
     // The package's saving, highlighted under the total
     const saveEl = $('[data-est-save]', est.root);
     if (saveEl) {
@@ -2292,8 +1248,7 @@ const CUBE_CONFIG = {
     const totals = [];
     if (e.custom) totals.push(['Managed Infrastructure', 'Custom', 'Quoted after a discovery call']);
     if (e.once) {
-      totals.push([`One-time total${e.from ? ', starting at' : ''}`, fmtLKR(e.once),
-        e.discount ? `Includes the ${offer.name}: ${offer.percent}% off (was ${fmtLKR(e.onceFull)})` : '']);
+      totals.push([`One-time total${e.from ? ', starting at' : ''}`, fmtLKR(e.once), '']);
       const down = Math.round(e.once * 0.3);
       totals.push([`Down payment (30%)${e.from ? ', starting at' : ''}`, fmtLKR(down),
         `Remaining ${fmtLKR(e.once - down)} due on completion`]);
@@ -2462,83 +1417,6 @@ const CUBE_CONFIG = {
       if (field && !field.hidden) setTimeout(() => flash($('.estimate-box', field)), 450);
     });
     updateEstimate();
-  }
-
-  // Everything the offer shows, while it runs: the badges (hero, Pricing, estimator), each
-  // Pricing card's price after the offer with the original struck out below it, and the
-  // Christmas offer section after About. Runs after initSelections, so the enquiry form's
-  // plan list keeps the cards' original prices.
-  function initOffer() {
-    if (!offer) return;
-    // "Christmas offer: 10% off one-time work, 1–10 December", or in the hero
-    // (data-offer-banner="short") "Christmas offer · 10% off · 1–10 Dec"
-    $$('[data-offer-banner]').forEach((el) => {
-      const text = $('[data-offer-text]', el);
-      if (text) {
-        const save = document.createElement('b');
-        save.className = 'offer-grad';
-        save.textContent = `${offer.percent}% off`;
-        if (el.dataset.offerBanner === 'short') text.replaceChildren(`${offer.name} · `, save, ` · ${offer.short}`);
-        else text.replaceChildren(`${offer.name}: `, save, ` one-time work, ${offer.dates}`);
-      }
-      el.hidden = false;
-    });
-    $$('[data-offer-tag]').forEach((el) => { el.textContent = `−${offer.percent}% ${offer.tag}`.trim(); });
-    $$('.price').forEach((card) => {
-      const amount = $('.price__amount', card);
-      const note = $('.price__note', card);
-      const text = amount ? amount.textContent.trim() : '';
-      const full = lkr(text);
-      if (!full || !note) return; // "Custom" has no price to take anything off
-      // The original price, large and struck through, on its own line above the offer price
-      const plus = text.endsWith('+') ? '+' : '';
-      const line = document.createElement('p');
-      const was = document.createElement('s');
-      const hint = document.createElement('span');
-      const tag = document.createElement('span');
-      line.className = 'price__orig';
-      hint.className = 'sr-only';
-      hint.textContent = 'Was ';
-      was.append(hint, `LKR ${text}`);
-      tag.className = 'offer-tag';
-      tag.textContent = `−${offer.percent}% ${offer.tag}`.trim();
-      line.append(tag, was);
-      $('.price__price', card)?.before(line);
-      amount.textContent = `${(full - offer.off(full)).toLocaleString('en-US')}${plus}`;
-    });
-
-    const section = $('[data-offer-section]');
-    if (!section) return;
-    const set = (sel, text) => { const el = $(sel, section); if (el) el.textContent = text; };
-    set('[data-offer-badge]', `${offer.name} · ${offer.short}`);
-    set('[data-offer-lead]',
-      `Book between ${offer.first} and ${offer.lastDay} and save ${offer.percent}% on a custom website for your business.`);
-    set('[data-offer-ends]', `Offer ends ${offer.lastDay}`);
-    set('[data-offer-countdown]', offer.daysLeft === null ? `Starts ${offer.first}`
-      : offer.daysLeft > 1 ? `${offer.daysLeft} days left` : 'Last day today');
-    // The first button opens WhatsApp with a first line already written
-    const wa = $('[data-offer-whatsapp]', section);
-    const digits = (CUBE_CONFIG.contact.whatsapp || '').replace(/\D/g, '');
-    if (wa && digits) {
-      const hello = `Hi CobWebZ, I'd like to start a website with the ${offer.name} (${offer.percent}% off).`;
-      const local = digits.startsWith('94') ? `0${digits.slice(2)}` : `+${digits}`;
-      wa.href = `https://wa.me/${digits}?text=${encodeURIComponent(hello)}`;
-      wa.target = '_blank';
-      wa.rel = 'noopener';
-      wa.firstChild.textContent = `WhatsApp ${local.replace(/^(\d{3})(\d{3})(\d+)$/, '$1 $2 $3')} `;
-    }
-    const big = $('[data-offer-percent]', section);
-    if (big) big.textContent = String(offer.percent);
-    // While the section is on screen, the five baubles that roam behind the page step back
-    // (style.css, .is-offer-view), so the panel's own three hang on their own like the posts
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver((entries) => {
-        entries.forEach((en) => document.documentElement.classList.toggle('is-offer-view', en.isIntersecting));
-      }, { rootMargin: '-25% 0px -25% 0px' }).observe(section);
-    }
-    section.hidden = false;
-    // The page just grew, so the scroll-driven animations measure it again
-    if (window.ScrollTrigger) requestAnimationFrame(() => window.ScrollTrigger.refresh());
   }
 
   function initSelections() {
@@ -3178,7 +2056,6 @@ const CUBE_CONFIG = {
   // First, only what the first screen needs, so the hero starts animating (and paints) as
   // soon as possible.
   applyConfig();
-  initTheme();
   initFounder();
   initTestimonials(); // before initSplitText and initMotion, so a filled section animates in like the rest
   initHeroBrand();
@@ -3187,12 +2064,14 @@ const CUBE_CONFIG = {
   initHeaderScroll();
   initMenu();
   initMotion();
+  initAnchorSeamFlash();
+  initSmoothScroll();
 
   // Then everything further down the page, a few at a time in short separate tasks, so the
   // browser can paint and respond in between (one long start-up task would block both).
   const later = [
-    initHeroField, initHeroScroll, initScrollEffects, initSpiderMark, initServices, initWorkPreviews, initMarquees,
-    initCursorBadge, initMagnetic, initProcess, initStudio, initSelections, initOffer, initForm, initCopy
+    initHeroField, initHeroScroll, initScrollEffects, initWorkPreviews, initMarquees,
+    initCursorBadge, initMagnetic, initProcess, initStudio, initSelections, initForm, initCopy
   ];
   const nextTask = (fn) => (window.scheduler?.postTask ? scheduler.postTask(fn, { priority: 'user-visible' }) : setTimeout(fn, 0));
   const runLater = () => {

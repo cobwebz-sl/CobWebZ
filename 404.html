@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-season="christmas">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="utf-8">
   <!-- Same policy as the homepage: only this site's own files, plus the background's particle
        library from jsDelivr (pinned and integrity-checked). The inline theme script is
        allowed by its hash. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-DzH0VmQFu+CEtQMYlTFZGCCVv+K+IidqICmOBBJ8zO4='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page not found — CobWebZ</title>
@@ -14,18 +14,14 @@
   <!-- Shown for missing URLs. On Cloudflare Workers that needs not_found_handling: "404-page" in
        the Worker's assets settings; without it, visitors get a blank 404. Search engines must not list it. -->
   <meta name="robots" content="noindex, follow">
-  <meta name="theme-color" content="#0c0d10">
+  <meta name="theme-color" content="#080808">
   <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <!-- Dark is the default (<html data-theme="dark">). This switches to light before the first
-       paint only for visitors who have chosen light with the theme button, so they never see a
-       dark flash. It also marks JavaScript as on and sets data-season="christmas" through December
-       (Sri Lanka time), or on any day with ?christmas in the address (the end of style.css).
-       Keep it on one line: its hash in the Content-Security-Policy above must match. -->
-  <script>document.documentElement.classList.add('js');var r=document.documentElement;if(new Date(Date.now()+198e5).getUTCMonth()===11||/[?&]christmas\b/.test(location.search))r.dataset.season='christmas';try{if(localStorage.getItem('theme')==='light'){r.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#f0f1f3'}}catch(e){}</script>
+  <script>document.documentElement.classList.add('js');</script>
 
   <!-- Absolute paths throughout: a missing URL can be at any depth, e.g. /pizza/menu -->
+  <link rel="preload" href="/fonts/plus-jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/variables.css">
   <link rel="stylesheet" href="/style.css">
@@ -34,10 +30,11 @@
     /* The big "404" above the headline, sized like the homepage's brand name */
     .notfound__code {
       margin: 0;
+      font-family: var(--font-display);
       font-size: clamp(120px, 26vw, 300px);
-      font-weight: 500;
+      font-weight: 300;
       line-height: 0.85;
-      letter-spacing: -0.065em;
+      letter-spacing: -0.055em;
       color: var(--color-ink);
     }
     .notfound .hero__lead { margin-inline: auto; }
@@ -56,7 +53,6 @@
       <a href="/" class="site-header__brand" aria-label="CobWebZ — home">
         <span class="site-header__mark">
           <img src="/assets/logo-mark.png" alt="" class="site-header__brand-logo" width="24" height="24">
-          <img src="/assets/xmas-hat.svg" alt="" class="xmas-hat xmas-hat--mark" width="146" height="128" loading="lazy">
         </span>
         <span class="site-header__brand-name">CobWebZ</span>
       </a>
@@ -64,7 +60,6 @@
       <nav class="site-nav" aria-label="Main navigation">
         <ul class="site-nav__list">
           <li><a href="/#about" class="site-nav__link">About</a></li>
-          <li><a href="/#services" class="site-nav__link">Services</a></li>
           <li><a href="/work" class="site-nav__link">Work</a></li>
           <li><a href="/#pricing" class="site-nav__link">Pricing</a></li>
           <li><a href="/#contact" class="site-nav__link">Contact</a></li>
@@ -86,17 +81,12 @@
           <nav class="menu__panel" id="site-menu" aria-label="Primary" hidden data-menu>
             <ul>
               <li><a href="/#about">About</a></li>
-              <li><a href="/#services">Services</a></li>
               <li><a href="/work">Work</a></li>
               <li><a href="/#pricing">Pricing</a></li>
               <li><a href="/#contact">Contact</a></li>
             </ul>
             <!-- On phones the header keeps only the menu button; these stand in for the two beside it -->
             <div class="menu__extras">
-              <button type="button" class="menu__theme" role="switch" aria-checked="false" data-theme-toggle>
-                <span>Dark mode</span>
-                <span class="menu__switch" aria-hidden="true"></span>
-              </button>
               <a href="/work" class="menu__cta">
                 <span>Explore more</span>
                 <span class="site-header__cta-arrow" aria-hidden="true">
@@ -110,20 +100,7 @@
           </nav>
         </div>
 
-        <button type="button" class="site-header__icon-btn theme-btn" aria-label="Toggle color theme" data-theme-toggle>
-          <svg class="theme-icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path
-              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-          </svg>
-          <svg class="theme-icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-          </svg>
-        </button>
-
-        <a href="/work" class="site-header__cta-btn" data-magnetic data-spider-button>
+        <a href="/work" class="site-header__cta-btn" data-magnetic>
           <span>Explore more</span>
           <span class="site-header__cta-arrow" aria-hidden="true">
             <svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -137,16 +114,8 @@
   </header>
 
   <main id="main">
-    <!-- The homepage's background, as decoration only: drifting dots (tsParticles, started by
-         initHeroField in script.js) and five glass spheres floating on CSS keyframes, fixed
-         behind the page, hidden from screen readers and never taking a click. -->
-    <div class="hero-field" aria-hidden="true">
-      <div class="hero-field__net" id="hero-particles"></div>
-      <span class="hero-field__orb"></span>
-      <span class="hero-field__orb"></span>
-      <span class="hero-field__orb"></span>
-      <span class="hero-field__orb"></span>
-      <span class="hero-field__orb"></span>
+    <div class="hero-field is-live" aria-hidden="true">
+      <div class="hero-field__wash"></div>
     </div>
 
     <section class="hero notfound" aria-labelledby="notfound-title">
@@ -172,7 +141,6 @@
       <div class="footer__brand">
         <a href="/" class="footer__logo" aria-label="CobWebZ — home">
           <img src="/assets/logo.png" alt="" width="104" height="83">
-          <img src="/assets/xmas-hat.svg" alt="" class="xmas-hat xmas-hat--logo" width="146" height="128" loading="lazy">
         </a>
         <p class="footer__tagline">Web design, development and infrastructure studio in Colombo, Sri Lanka. Working
           with clients at home and abroad.</p>
@@ -184,7 +152,6 @@
           <h2 class="footer__h">Studio</h2>
           <ul>
             <li><a href="/#about">About</a></li>
-            <li><a href="/#services">Services</a></li>
             <li><a href="/#process">Process</a></li>
             <li><a href="/#faq">FAQ</a></li>
           </ul>
@@ -230,12 +197,13 @@
     </div>
     <p class="footer__word" aria-hidden="true" data-split-letters data-reveal>CobWebZ</p>
   </footer>
-
-  <!-- The background's particle network: pinned, integrity-checked and deferred, as on the
-       homepage; if it never arrives, the spheres float on without their dots -->
-  <script id="tsparticles-lib" src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@3.9.1/tsparticles.slim.bundle.min.js"
-    integrity="sha384-5kcDJ+ffJMa++kaV4PRkP1XvsEfY8/TRo+szgO3MHfkufilpbHEAT0t2V2nPK14E" crossorigin="anonymous"
+    <script id="gsap-lib" src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"
+    integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"
     defer></script>
+  <script id="gsap-scrolltrigger" src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"
+    integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous"
+    defer></script>
+  <script src="/lenis.min.js"></script>
   <script src="/originkit.js"></script>
   <script src="/script.js"></script>
 </body>

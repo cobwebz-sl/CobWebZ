@@ -1,18 +1,14 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-season="christmas">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <!-- Only this site's own files may load, plus the background's particle library from
-       jsDelivr (pinned and integrity-checked, as on the homepage). The inline theme script
-       below is allowed by its sha256 hash: if you change it, Chrome's console prints the new
-       hash to paste here. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-DzH0VmQFu+CEtQMYlTFZGCCVv+K+IidqICmOBBJ8zO4='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Web Design Portfolio: Our Work | CobWebZ, Sri Lanka</title>
   <meta name="description" content="Websites by CobWebZ, Sri Lanka: live sites built for clients, like LS Nails in Negombo and the acoustic band CUBE, plus seven concept projects, from product launches to restaurants.">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#0c0d10">
+  <meta name="theme-color" content="#080808">
   <!-- SEO: the site's public address. Search for "www.cobwebz.lk" across the project and replace it when the domain changes. -->
   <link rel="canonical" href="https://www.cobwebz.lk/work">
   <meta property="og:type" content="website">
@@ -33,13 +29,9 @@
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <!-- Dark is the default (<html data-theme="dark">). This switches to light before the first
-       paint only for visitors who have chosen light with the theme button, so they never see a
-       dark flash. It also marks JavaScript as on and sets data-season="christmas" through December
-       (Sri Lanka time), or on any day with ?christmas in the address (the end of style.css).
-       Keep it on one line: its hash in the Content-Security-Policy above must match. -->
-  <script>document.documentElement.classList.add('js');var r=document.documentElement;if(new Date(Date.now()+198e5).getUTCMonth()===11||/[?&]christmas\b/.test(location.search))r.dataset.season='christmas';try{if(localStorage.getItem('theme')==='light'){r.dataset.theme='light';document.querySelector('meta[name="theme-color"]').content='#f0f1f3'}}catch(e){}</script>
+  <script>document.documentElement.classList.add('js');</script>
 
+  <link rel="preload" href="fonts/plus-jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="variables.css">
   <link rel="stylesheet" href="style.css">
@@ -94,7 +86,6 @@
       <a href="./#overview" class="site-header__brand" aria-label="CobWebZ — home">
         <span class="site-header__mark">
           <img src="assets/logo-mark.png" alt="" class="site-header__brand-logo" width="24" height="24">
-          <img src="assets/xmas-hat.svg" alt="" class="xmas-hat xmas-hat--mark" width="146" height="128" loading="lazy">
         </span>
         <span class="site-header__brand-name">CobWebZ</span>
       </a>
@@ -102,7 +93,6 @@
       <nav class="site-nav" aria-label="Main navigation">
         <ul class="site-nav__list">
           <li><a href="./#about" class="site-nav__link">About</a></li>
-          <li><a href="./#services" class="site-nav__link">Services</a></li>
           <li><a href="work.html" class="site-nav__link is-active" aria-current="page">Work</a></li>
           <li><a href="./#pricing" class="site-nav__link">Pricing</a></li>
           <li><a href="./#contact" class="site-nav__link">Contact</a></li>
@@ -123,17 +113,12 @@
           <nav class="menu__panel" id="site-menu" aria-label="Primary" hidden data-menu>
             <ul>
               <li><a href="./#about">About</a></li>
-              <li><a href="./#services">Services</a></li>
               <li><a href="work.html" class="is-active" aria-current="page">Work</a></li>
               <li><a href="./#pricing">Pricing</a></li>
               <li><a href="./#contact">Contact</a></li>
             </ul>
             <!-- On phones the header keeps only the menu button; these stand in for the two beside it -->
             <div class="menu__extras">
-              <button type="button" class="menu__theme" role="switch" aria-checked="false" data-theme-toggle>
-                <span>Dark mode</span>
-                <span class="menu__switch" aria-hidden="true"></span>
-              </button>
               <a href="work.html" class="menu__cta">
                 <span>Explore more</span>
                 <span class="site-header__cta-arrow" aria-hidden="true">
@@ -146,17 +131,7 @@
           </nav>
         </div>
 
-        <button type="button" class="site-header__icon-btn theme-btn" aria-label="Toggle color theme" data-theme-toggle>
-          <svg class="theme-icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-          </svg>
-          <svg class="theme-icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-        </button>
-
-        <a href="work.html" class="site-header__cta-btn" data-magnetic data-spider-button>
+        <a href="work.html" class="site-header__cta-btn" data-magnetic>
           <span>Explore more</span>
           <span class="site-header__cta-arrow" aria-hidden="true">
             <svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -169,31 +144,18 @@
   </header>
 
   <main id="main">
-    <!-- The homepage's background, as decoration only: drifting dots (tsParticles, started by
-         initHeroField in script.js) and five glass spheres floating on CSS keyframes, fixed
-         behind every section, hidden from screen readers and never taking a click. -->
-    <div class="hero-field" aria-hidden="true">
-      <div class="hero-field__net" id="hero-particles"></div>
-      <span class="hero-field__orb"></span>
-      <span class="hero-field__orb"></span>
-      <span class="hero-field__orb"></span>
-      <span class="hero-field__orb"></span>
-      <span class="hero-field__orb"></span>
+    <div class="hero-field is-live" aria-hidden="true">
+      <div class="hero-field__wash"></div>
     </div>
 
     <!-- ============ PAGE HEADER ============ -->
     <section class="hero hero--page" aria-labelledby="page-title">
 
       <div class="container-cube hero__inner">
-        <!-- Shown only while CUBE_CONFIG.offer (script.js) is running: a link to the offer on the homepage -->
-        <a href="index.html#offer" class="offer-pill offer-pill--hero offer-pill--page" data-offer-banner="short" hidden><svg class="offer-pill__gift" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M216,72H180.92c.39-.33.79-.65,1.17-1A29.53,29.53,0,0,0,192,49.57,32.62,32.62,0,0,0,158.44,16,29.53,29.53,0,0,0,137,25.91a54.94,54.94,0,0,0-9,14.48,54.94,54.94,0,0,0-9-14.48A29.53,29.53,0,0,0,97.56,16,32.62,32.62,0,0,0,64,49.57,29.53,29.53,0,0,0,73.91,71c.38.33.78.65,1.17,1H40A16,16,0,0,0,24,88v32a16,16,0,0,0,16,16v64a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V136a16,16,0,0,0,16-16V88A16,16,0,0,0,216,72ZM149,36.51a13.69,13.69,0,0,1,10-4.5h.49A16.62,16.62,0,0,1,176,49.08a13.69,13.69,0,0,1-4.5,10c-9.49,8.4-25.24,11.36-35,12.4C137.7,60.89,141,45.5,149,36.51Zm-64.09.36A16.63,16.63,0,0,1,96.59,32h.49a13.69,13.69,0,0,1,10,4.5c8.39,9.48,11.35,25.2,12.39,34.92-9.72-1-25.44-4-34.92-12.39a13.69,13.69,0,0,1-4.5-10A16.6,16.6,0,0,1,84.87,36.87ZM40,88h80v32H40Zm16,48h64v64H56Zm144,64H136V136h64Zm16-80H136V88h80v32Z"/></svg><span data-offer-text></span><span class="offer-pill__arrow"
-            aria-hidden="true">→</span></a>
         <p class="badge" data-hero-step><span class="badge__dot" aria-hidden="true"></span>Client sites &amp; concepts</p>
         <h1 id="page-title" class="hero__title" data-split-words>Our work. <span class="accent">Open one and click around.</span></h1>
         <p class="hero__lead" data-hero-step>Live sites we've built for real businesses, and concept sites we designed and built ourselves to show what's possible. Every one is online, so open it and try it for yourself.</p>
       </div>
-      <div class="xmas-scene xmas-scene--hero-l xmas-deco" aria-hidden="true"><img src="assets/xmas-tree.svg" alt="" class="xmas-scene__tree" loading="lazy"><img src="assets/gift-red.svg" alt="" class="xmas-scene__gift" loading="lazy"><img src="assets/gift-green.svg" alt="" class="xmas-scene__gift xmas-scene__gift--small" loading="lazy"></div>
-      <div class="xmas-scene xmas-scene--hero-r xmas-deco" aria-hidden="true"><img src="assets/gift-pearl.svg" alt="" class="xmas-scene__gift" loading="lazy"><img src="assets/gift-red.svg" alt="" class="xmas-scene__gift" loading="lazy"><img src="assets/xmas-tree.svg" alt="" class="xmas-scene__tree xmas-scene__tree--small" loading="lazy"></div>
     </section>
 
     <!-- To add a site: copy an <article> into the right section, point both links at the site, and put a
@@ -450,13 +412,10 @@
 
   <!-- ============ FOOTER ============ -->
   <footer class="footer">
-    <!-- December only (style.css, "Christmas season"): trees and gifts on the footer's floor -->
-    <div class="xmas-scene xmas-scene--footer xmas-deco" aria-hidden="true"><img src="assets/gift-green.svg" alt="" class="xmas-scene__gift xmas-scene__gift--small" loading="lazy"><img src="assets/xmas-tree.svg" alt="" class="xmas-scene__tree" loading="lazy"><img src="assets/gift-red.svg" alt="" class="xmas-scene__gift" loading="lazy"><img src="assets/xmas-tree.svg" alt="" class="xmas-scene__tree xmas-scene__tree--small" loading="lazy"><img src="assets/gift-pearl.svg" alt="" class="xmas-scene__gift" loading="lazy"></div>
     <div class="container-cube footer__inner">
       <div class="footer__brand">
         <a href="./" class="footer__logo" aria-label="CobWebZ — home">
           <img src="assets/logo.png" alt="" width="104" height="83">
-          <img src="assets/xmas-hat.svg" alt="" class="xmas-hat xmas-hat--logo" width="146" height="128" loading="lazy">
         </a>
         <p class="footer__tagline">Web design, development and infrastructure studio in Colombo, Sri Lanka. Working with clients at home and abroad.</p>
         <a href="./#contact" class="btn btn--primary">Start a project</a>
@@ -467,7 +426,6 @@
           <h2 class="footer__h">Studio</h2>
           <ul>
             <li><a href="./#about">About</a></li>
-            <li><a href="./#services">Services</a></li>
             <li><a href="./#process">Process</a></li>
             <li><a href="./#faq">FAQ</a></li>
           </ul>
@@ -507,12 +465,13 @@
     </div>
     <p class="footer__word" aria-hidden="true" data-split-letters data-reveal>CobWebZ</p>
   </footer>
-
-  <!-- The background's particle network: pinned, integrity-checked and deferred, exactly as
-       on the homepage; if it never arrives, the spheres float on without their dots -->
-  <script id="tsparticles-lib" src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@3.9.1/tsparticles.slim.bundle.min.js"
-    integrity="sha384-5kcDJ+ffJMa++kaV4PRkP1XvsEfY8/TRo+szgO3MHfkufilpbHEAT0t2V2nPK14E" crossorigin="anonymous"
+    <script id="gsap-lib" src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"
+    integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"
     defer></script>
+  <script id="gsap-scrolltrigger" src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"
+    integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous"
+    defer></script>
+  <script src="lenis.min.js"></script>
   <script src="originkit.js"></script>
   <script src="script.js"></script>
 </body>
