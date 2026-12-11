@@ -244,11 +244,29 @@ const CUBE_CONFIG = {
     .trim()
     .slice(0, max);
 
-  /* ---------- Hero: the name, brought into focus letter by letter ---------- */
-  // Focus Reveal, adapted from Originkit: each letter sharpens from a soft blur once, on
-  // load, then sits still (no loop, no pointer tracking). The heading's own "CobWebZ" text
-  // stays put (transparent) so it's read and indexed once. The visible letters are an
-  // aria-hidden layer whose text comes from CSS (data-c), so it isn't part of the page's text.
+  /* ---------- Minimal Hero Ambient Light ---------- */
+  function initHeroAmbient() {
+    const hero = $('[data-hero-ambient]');
+    if (!hero || !finePointer.matches || reduceMotion.matches) return;
+
+    let glowRaf = 0;
+    let gx = '50%';
+    let gy = '44%';
+    const paintGlow = () => {
+      glowRaf = 0;
+      hero.style.setProperty('--hx', gx);
+      hero.style.setProperty('--hy', gy);
+    };
+
+    hero.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      gx = `${(((e.clientX - r.left) / Math.max(1, r.width)) * 100).toFixed(1)}%`;
+      gy = `${(((e.clientY - r.top) / Math.max(1, r.height)) * 100).toFixed(1)}%`;
+      if (!glowRaf) glowRaf = requestAnimationFrame(paintGlow);
+    }, { passive: true });
+  }
+
+  /* ---------- Hero: the name, brought into focus letter by letter (inner hero fallback) ---------- */
   function initHeroBrand() {
     const brand = $('[data-hero-brand]');
     if (!brand) return;
@@ -516,6 +534,7 @@ const CUBE_CONFIG = {
   /* ---------- Scroll Choreography: Parallax, Section Transitions & Reveals ---------- */
   function initHeroScroll() {
     const hero = $('.hero--home');
+    const innerHero = $('.hero:not(.hero--minimal)');
 
     const start = () => {
       if (!window.gsap || !window.ScrollTrigger) return;
@@ -523,35 +542,57 @@ const CUBE_CONFIG = {
       document.documentElement.classList.add('has-gsap');
       syncLenisWithGsap();
       const mm = gsap.matchMedia();
+
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        if (hero) {
-          gsap.to($('.hero__inner', hero), {
-            y: () => -window.innerHeight * 0.14,
-            autoAlpha: 0,
-            ease: 'none',
-            immediateRender: false,
-            scrollTrigger: { trigger: hero, start: 'top top', end: '46% top', scrub: true }
+        // Multi-plane optical depth parallax across the minimal hero exit
+        if (hero && hero.classList.contains('hero--minimal')) {
+          const heroLayers = [
+            { el: $('.hero__kicker', hero), yFactor: -0.24, scale: 1, end: '42% top' },
+            { el: $('.hero__title', hero), yFactor: -0.15, scale: 0.965, end: '52% top' },
+            { el: $('.hero__lead', hero), yFactor: -0.09, scale: 1, end: '56% top' },
+            { el: $('.hero__cta-row', hero), yFactor: -0.045, scale: 1, end: '60% top' }
+          ];
+          heroLayers.forEach(({ el, yFactor, scale, end }) => {
+            if (!el) return;
+            gsap.to(el, {
+              y: () => window.innerHeight * yFactor,
+              scale,
+              autoAlpha: 0,
+              ease: 'none',
+              immediateRender: false,
+              scrollTrigger: { trigger: hero, start: 'top top', end, scrub: true }
+            });
           });
           const cue = $('.scroll-cue', hero);
           if (cue) {
             gsap.to(cue, {
+              y: () => -window.innerHeight * 0.08,
               autoAlpha: 0,
               ease: 'none',
-              scrollTrigger: { trigger: hero, start: 'top top', end: '12% top', scrub: true }
+              immediateRender: false,
+              scrollTrigger: { trigger: hero, start: 'top top', end: '16% top', scrub: true }
             });
           }
-        }
-
-        // About Us hairline rule & ember key phrase reveal (once on enter — zero continuous scrub cost)
-        const aboutBar = $('.about__bar');
-        if (aboutBar) {
-          gsap.fromTo(aboutBar, { '--bar-p': 0 }, {
-            '--bar-p': 1,
-            duration: 0.75,
-            ease: 'power3.out',
-            scrollTrigger: { trigger: '#about', start: 'top 84%', once: true }
+        } else if (innerHero) {
+          gsap.to($('.hero__inner', innerHero), {
+            y: () => -window.innerHeight * 0.1,
+            autoAlpha: 0.25,
+            ease: 'none',
+            immediateRender: false,
+            scrollTrigger: { trigger: innerHero, start: 'top top', end: '62% top', scrub: true }
           });
         }
+
+        // About Us editorial statement depth glide + ember key phrase reveal
+        const aboutStmt = $('#about .about__statement');
+        if (aboutStmt) {
+          gsap.fromTo(aboutStmt, { y: 34 }, {
+            y: -26,
+            ease: 'none',
+            scrollTrigger: { trigger: '#about', start: 'clamp(top bottom)', end: 'bottom top', scrub: true }
+          });
+        }
+
         const aboutKeys = $$('#about .about__key');
         if (aboutKeys.length) {
           gsap.fromTo(aboutKeys, { '--key-p': 0.15 }, {
@@ -562,6 +603,37 @@ const CUBE_CONFIG = {
             scrollTrigger: { trigger: '#about .about__statement', start: 'top 80%', once: true }
           });
         }
+
+        // Tech stack horizontal tracks subtly separate vertically across scroll
+        const marquees = $$('#stack .marquee');
+        marquees.forEach((row, i) => {
+          const offset = i === 0 ? 12 : -10;
+          gsap.fromTo(row, { y: offset }, {
+            y: -offset,
+            ease: 'none',
+            scrollTrigger: { trigger: '#stack', start: 'clamp(top bottom)', end: 'bottom top', scrub: true }
+          });
+        });
+
+        // Pricing giant monochrome backdrop refracting behind frosted card edges
+        const pricingBackdrop = $('#pricing .pricing__backdrop');
+        if (pricingBackdrop) {
+          gsap.fromTo(pricingBackdrop, { y: 68, scale: 0.94 }, {
+            y: -38,
+            scale: 1.03,
+            ease: 'none',
+            scrollTrigger: { trigger: '#pricing', start: 'clamp(top bottom)', end: '68% top', scrub: true }
+          });
+        }
+
+        // Studio narrative chapters depth glide beside sticky left column
+        $$('#studio .studio__chapter').forEach((chapter) => {
+          gsap.fromTo(chapter, { y: 22 }, {
+            y: -18,
+            ease: 'none',
+            scrollTrigger: { trigger: chapter, start: 'top bottom', end: 'bottom top', scrub: true }
+          });
+        });
 
         // Section boundaries & headers: trigger once on approach (pure compositor transforms)
         $$('main > section').forEach((sec) => {
@@ -574,14 +646,7 @@ const CUBE_CONFIG = {
             toggleClass: 'is-section-active'
           });
 
-          ScrollTrigger.create({
-            trigger: sec,
-            start: 'top 88%',
-            once: true,
-            onEnter: () => sec.style.setProperty('--seam-p', '1')
-          });
-
-          const head = $('.section-head, .estimator__head, .about__bar, .contact__hero', sec);
+          const head = $('.section-head, .estimator__head, .contact__hero', sec);
           if (head && !head.classList.contains('estimator__head')) {
             gsap.fromTo(head, { y: 20, opacity: 0 }, {
               y: 0,
@@ -595,8 +660,22 @@ const CUBE_CONFIG = {
           }
         });
 
-        // Staggered card & case-study group entrances (keep estimator controls visible)
-        $$('.card-container, .price-grid, .case-facts, .case-features').forEach((group) => {
+        // Fade-only entrance on parallaxed multi-column card grids to keep transform clean for ScrollTrigger
+        $$('.card-container, .price-grid').forEach((group) => {
+          const items = [...group.children];
+          if (!items.length) return;
+          gsap.fromTo(items, { opacity: 0 }, {
+            opacity: 1,
+            duration: 0.55,
+            stagger: 0.06,
+            ease: 'power2.out',
+            onStart: () => items.forEach((el) => el.classList.add('is-visible')),
+            clearProps: 'opacity',
+            scrollTrigger: { trigger: group, start: 'top 94%', once: true }
+          });
+        });
+
+        $$('.case-facts, .case-features').forEach((group) => {
           const items = [...group.children];
           if (!items.length) return;
           gsap.fromTo(items, { y: 18, opacity: 0 }, {
@@ -665,18 +744,49 @@ const CUBE_CONFIG = {
         const contactEnquiry = $('#contact .enquiry');
         if (contactEnquiry) contactEnquiry.classList.add('is-visible');
 
-        // Footer watermark lift (settled early inside viewport bounds)
+        // Footer watermark scrubbed horizon parallax (settles strictly at yPercent: 0)
         const footerWord = $('.footer__word');
         if (footerWord) {
-          gsap.fromTo(footerWord, { yPercent: 14 }, {
+          gsap.fromTo(footerWord, { yPercent: 28, scale: 0.96 }, {
             yPercent: 0,
-            duration: 0.65,
-            ease: 'power3.out',
-            clearProps: 'transform',
-            scrollTrigger: { trigger: '.footer', start: 'top 95%', once: true }
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: '.footer', start: 'top bottom', end: 'bottom bottom', scrub: true }
           });
         }
       });
+
+      // Multi-column horizontal row depth differential on desktop viewports only
+      mm.add('(prefers-reduced-motion: no-preference) and (min-width: 900px)', () => {
+        const workOffsets = [-22, 16, -26];
+        $$('#work .work-card').forEach((card, i) => {
+          const offset = workOffsets[i % workOffsets.length];
+          gsap.fromTo(card, { y: -offset }, {
+            y: offset,
+            ease: 'none',
+            scrollTrigger: { trigger: '#work .card-container', start: 'top bottom', end: 'bottom top', scrub: true }
+          });
+        });
+
+        const priceOffsets = [16, -12, 20];
+        $$('#pricing .price').forEach((card, i) => {
+          const offset = priceOffsets[i % priceOffsets.length];
+          gsap.fromTo(card, { y: -offset }, {
+            y: offset,
+            ease: 'none',
+            scrollTrigger: { trigger: '#pricing .price-grid', start: 'top bottom', end: 'bottom top', scrub: true }
+          });
+        });
+
+        $$('.project__media, .case-previews .project__media').forEach((media) => {
+          gsap.fromTo(media, { y: 22 }, {
+            y: -22,
+            ease: 'none',
+            scrollTrigger: { trigger: media, start: 'top bottom', end: 'bottom top', scrub: true }
+          });
+        });
+      });
+
       document.fonts?.ready.then(() => ScrollTrigger.refresh());
     };
 
@@ -699,30 +809,6 @@ const CUBE_CONFIG = {
     const tag = $('#gsap-scrolltrigger');
     if (window.gsap && window.ScrollTrigger) start();
     else if (tag) tag.addEventListener('load', start, { once: true });
-  }
-
-  /* ---------- Anchor Jump Seam Pulse ---------- */
-  function initAnchorSeamFlash() {
-    let flashTimer = 0;
-    let flashed = null;
-    document.addEventListener('click', (e) => {
-      const link = e.target.closest?.('a[href^="#"]');
-      if (!link) return;
-      const hash = link.getAttribute('href');
-      if (!hash || hash.length < 2) return;
-      const target = document.getElementById(hash.slice(1));
-      const sec = target?.closest?.('main > section[id]') || (target?.matches?.('main > section[id]') ? target : null);
-      if (!sec) return;
-      if (flashed) flashed.classList.remove('is-seam-flash');
-      clearTimeout(flashTimer);
-      void sec.offsetWidth;
-      sec.classList.add('is-seam-flash');
-      flashed = sec;
-      flashTimer = setTimeout(() => {
-        sec.classList.remove('is-seam-flash');
-        if (flashed === sec) flashed = null;
-      }, 1050);
-    });
   }
 
   /* ---------- Scroll-linked: [data-scrub] ---------- */
@@ -1689,203 +1775,80 @@ const CUBE_CONFIG = {
   //  - play (wide but too short to hold still): it draws itself in once it's in view
   //  - still (reduced motion): drawn in full from the start
   // The drawn amount eases toward its goal, so the line glides instead of stepping with the
-  // wheel. --p (0…1, how much is drawn) on the section and each step's --at (where the line
-  // reaches its marker, on the same scale) drive the rest in style.css.
+  /* ---------- Process: sticky stacked folder deck with recessed scroll scale ---------- */
   function initProcess() {
-    const stage = $('[data-process]');
-    const pin = stage?.closest('.process__pin');
-    const section = stage?.closest('.section');
-    if (!stage || !pin || !section) return;
-    const steps = $$('.process__step', stage);
-    const nodes = steps.map((s) => $('.process__node', s));
-    const ink = $('.process__ink', pin);
-    const glow = $('.process__glow', pin);
-    const guide = $('.process__guide', pin);
-    const tip = $('.process__tip', pin);
-    const grad = $('#process-grad', pin);
-    if (!steps.length || nodes.some((n) => !n) || !ink || !tip) return;
-    const svgs = $$('svg.process__line', pin);
-    const wide = window.matchMedia('(min-width: 1100px)');
-    const clamp01 = (v) => Math.min(1, Math.max(0, v));
-    // Where an element sits inside the pinned box, ignoring transforms
-    const offsetIn = (el) => {
-      let x = 0;
-      let y = 0;
-      for (let n = el; n && n !== pin; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
-      return { x, y };
-    };
+    const deck = $('[data-process-deck]');
+    if (!deck) return;
+    const cards = $$('.process-card', deck);
+    if (!cards.length) return;
 
-    let mode = 'read';
-    let line = null; // samples along the path: x, y and the length up to each
-    let at = []; // the length at which the line reaches each marker
-    let shown = 0;
-    let played = 0; // play mode's goal, which holds until the steps leave the screen
-    let drawn = -1;
+    // Clicking any card's folder tab glides smoothly to foreground that stage
+    deck.addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-process-tab]');
+      if (!tab) return;
+      const idx = Number(tab.dataset.processTab);
+      const targetCard = cards[idx];
+      if (!targetCard) return;
+      const headerH = $('.site-header')?.offsetHeight || 72;
+      const dockTop = headerH + 20 + idx * 50;
+      const targetY = targetCard.getBoundingClientRect().top + window.scrollY - dockTop + 6;
+      if (window.cobwebzLenis) window.cobwebzLenis.scrollTo(targetY, { duration: 0.85 });
+      else window.scrollTo({ top: targetY, behavior: 'smooth' });
+    });
 
-    // Finds where v falls in a rising list: the two samples either side and how far between
-    const search = (arr, v) => {
-      let lo = 0;
-      let hi = arr.length - 1;
-      if (v <= arr[lo]) return [lo, lo, 0];
-      if (v >= arr[hi]) return [hi, hi, 0];
-      while (hi - lo > 1) {
-        const mid = (lo + hi) >> 1;
-        if (arr[mid] < v) lo = mid; else hi = mid;
-      }
-      return [lo, hi, (v - arr[lo]) / (arr[hi] - arr[lo] || 1)];
-    };
-    const pointAt = (l) => {
-      const [i, j, f] = search(line.ls, l);
-      return [line.xs[i] + (line.xs[j] - line.xs[i]) * f, line.ys[i] + (line.ys[j] - line.ys[i]) * f];
-    };
-    const lengthAtY = (y) => {
-      const [i, j, f] = search(line.ys, y);
-      return line.ls[i] + (line.ls[j] - line.ls[i]) * f;
-    };
+    const wireDeck = () => {
+      if (!window.gsap || !window.ScrollTrigger) return;
+      gsap.registerPlugin(ScrollTrigger);
+      const mm = gsap.matchMedia();
 
-    function measure() {
-      const W = pin.clientWidth;
-      const H = pin.clientHeight;
-      if (!W || !H) return;
-      mode = reduceMotion.matches ? 'still'
-        : getComputedStyle(pin).position === 'sticky' ? 'pin'
-          : wide.matches ? 'play' : 'read';
-      svgs.forEach((svg) => svg.setAttribute('viewBox', `0 0 ${W} ${H}`));
-      const pts = nodes.map((n) => {
-        const o = offsetIn(n);
-        return [o.x + n.offsetWidth / 2, o.y + n.offsetHeight / 2];
+      mm.add('(prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 640px)', () => {
+        const lastIdx = cards.length - 1;
+        const lastCard = cards[lastIdx];
+
+        cards.forEach((card, i) => {
+          if (i >= lastIdx) return;
+          const nextCard = cards[i + 1];
+          const finalScale = Math.max(0.90, 1 - (lastIdx - i) * 0.025);
+          const tabFade = 0.50 + i * 0.12;
+          const tab = $('.process-card__tab', card);
+
+          const stCfg = {
+            trigger: nextCard,
+            endTrigger: lastCard,
+            start: () => `top ${Math.round(window.innerHeight * 0.85)}px`,
+            end: () => `top ${($('.site-header')?.offsetHeight || 72) + 20 + lastIdx * 50}px`,
+            scrub: true,
+            invalidateOnRefresh: true
+          };
+
+          // Scale solid card frame without translucent bleed-through; dim only the peeking tab
+          gsap.fromTo(card, { scale: 1 }, {
+            scale: finalScale,
+            ease: 'none',
+            immediateRender: false,
+            scrollTrigger: stCfg
+          });
+          if (tab) {
+            gsap.fromTo(tab, { opacity: 1 }, {
+              opacity: tabFade,
+              ease: 'none',
+              immediateRender: false,
+              scrollTrigger: stCfg
+            });
+          }
+        });
       });
+    };
 
-      // Each stretch is a cubic Bézier, as [x0, y0, cx1, cy1, cx2, cy2, x1, y1]
-      const segs = [];
-      if (wide.matches) {
-        // flat at every marker, so each climb between them is an S
-        const route = [[0, pts[0][1] - 90], ...pts, [W, pts[pts.length - 1][1] - 36]];
-        for (let i = 1; i < route.length; i++) {
-          const [ax, ay] = route[i - 1];
-          const [bx, by] = route[i];
-          const k = (bx - ax) / 2;
-          segs.push([ax, ay, ax + k, ay, bx - k, by, bx, by]);
-        }
-      } else {
-        // down past the markers, each stretch bowing out to the other side from the last
-        const x = pts[0][0];
-        const lastStep = steps[steps.length - 1];
-        const end = offsetIn(lastStep).y + lastStep.offsetHeight;
-        const route = [[x, pts[0][1] - 64], ...pts, [x, Math.max(end, pts[pts.length - 1][1] + 64)]];
-        for (let i = 1; i < route.length; i++) {
-          const [ax, ay] = route[i - 1];
-          const [bx, by] = route[i];
-          const bow = i % 2 ? 15 : -15;
-          const k = (by - ay) * 0.36;
-          segs.push([ax, ay, ax + bow, ay + k, bx + bow, by - k, bx, by]);
-        }
-      }
-
-      // The path, plus samples along it to place the tip and find where each marker falls
-      const r = (n) => Math.round(n * 10) / 10;
-      let d = `M${r(segs[0][0])} ${r(segs[0][1])}`;
-      const xs = [];
-      const ys = [];
-      const ls = [];
-      let len = 0;
-      at = [];
-      segs.forEach((s, si) => {
-        d += `C${s.slice(2).map(r).join(' ')}`;
-        for (let j = si ? 1 : 0; j <= 40; j++) {
-          const t = j / 40;
-          const u = 1 - t;
-          const a = u * u * u;
-          const b = 3 * u * u * t;
-          const c = 3 * u * t * t;
-          const e = t * t * t;
-          const x = a * s[0] + b * s[2] + c * s[4] + e * s[6];
-          const y = a * s[1] + b * s[3] + c * s[5] + e * s[7];
-          if (xs.length) len += Math.hypot(x - xs[xs.length - 1], y - ys[ys.length - 1]);
-          xs.push(x);
-          ys.push(y);
-          ls.push(len);
-        }
-        if (si < nodes.length) at.push(len); // stretch si ends at marker si
-      });
-      line = { xs, ys, ls, len: len || 1 };
-      [ink, glow, guide].forEach((p) => p?.setAttribute('d', d));
-      if (grad) {
-        // the colour runs along the line: left to right, or top to bottom when stacked
-        const [x1, y1, x2, y2] = wide.matches ? [0, 0, W, 0] : [0, ys[0], 0, ys[ys.length - 1]];
-        grad.setAttribute('x1', x1);
-        grad.setAttribute('y1', y1);
-        grad.setAttribute('x2', x2);
-        grad.setAttribute('y2', y2);
-      }
-      steps.forEach((step, i) => step.style.setProperty('--at', (at[i] / line.len).toFixed(4)));
-      drawn = -1;
-      wake();
+    if (window.gsap && window.ScrollTrigger) wireDeck();
+    else {
+      const wait = setInterval(() => {
+        if (!window.gsap || !window.ScrollTrigger) return;
+        clearInterval(wait);
+        wireDeck();
+      }, 60);
+      setTimeout(() => clearInterval(wait), 6000);
     }
-
-    // How much of the line the scroll position asks for
-    function goal() {
-      if (mode === 'still') return 1;
-      const vh = window.innerHeight;
-      if (mode === 'pin') {
-        // from just before the section sticks to most of the way through its hold
-        const box = section.getBoundingClientRect();
-        const run = Math.max(1, box.height - vh);
-        return clamp01((vh * 0.2 - box.top) / (vh * 0.2 + run * 0.85));
-      }
-      if (mode === 'play') {
-        const box = stage.getBoundingClientRect();
-        if (box.top > vh) played = 0; // back below the screen: ready to play again
-        else if (box.top < vh * 0.5) played = 1;
-        return played;
-      }
-      // read: the tip sits where the line crosses 70% of the way down the screen
-      return lengthAtY(vh * 0.7 - pin.getBoundingClientRect().top) / line.len;
-    }
-
-    function render() {
-      const v = Math.round(shown * 10000) / 10000;
-      if (v === drawn) return;
-      drawn = v;
-      const off = (1 - v).toFixed(4);
-      ink.style.strokeDashoffset = off;
-      if (glow) glow.style.strokeDashoffset = off;
-      section.style.setProperty('--p', v.toFixed(4));
-      const l = v * line.len;
-      const [x, y] = pointAt(l);
-      tip.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-      tip.classList.toggle('is-on', v > 0.002 && v < 0.998);
-      steps.forEach((step, i) => step.classList.toggle('is-reached', l >= at[i] - 1));
-    }
-
-    let frame = 0;
-    let last = 0;
-    function tick(now) {
-      frame = 0;
-      if (!line) return;
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
-      last = now;
-      const target = goal();
-      if (mode === 'play') {
-        // drawn at an even pace, about two and a half seconds end to end
-        const step = dt / 2.4;
-        shown = Math.abs(target - shown) <= step ? target : shown + Math.sign(target - shown) * step;
-      } else {
-        shown += (target - shown) * (1 - Math.exp(-dt * 4.5));
-        if (mode === 'still' || Math.abs(target - shown) < 0.0005) shown = target;
-      }
-      render();
-      if (shown !== target) frame = requestAnimationFrame(tick);
-      else last = 0;
-    }
-    function wake() { if (!frame) frame = requestAnimationFrame(tick); }
-
-    measure();
-    window.addEventListener('scroll', wake, { passive: true });
-    new ResizeObserver(measure).observe(pin);
-    wide.addEventListener('change', measure);
-    reduceMotion.addEventListener('change', measure);
-    document.fonts?.ready.then(measure);
   }
 
   /* ---------- The studio: the founder card, from CUBE_CONFIG.founder ---------- */
@@ -2059,12 +2022,12 @@ const CUBE_CONFIG = {
   initFounder();
   initTestimonials(); // before initSplitText and initMotion, so a filled section animates in like the rest
   initHeroBrand();
+  initHeroAmbient();
   initSplitText(); // before initMotion, so the words exist when the hero starts animating
   initActiveNav();
   initHeaderScroll();
   initMenu();
   initMotion();
-  initAnchorSeamFlash();
   initSmoothScroll();
 
   // Then everything further down the page, a few at a time in short separate tasks, so the

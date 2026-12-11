@@ -22,7 +22,6 @@
   // (--sx, --sy) on dark panels — zero pseudo-element collisions with Tilt.
   function initSpotlight(el) {
     if (!finePointer.matches || reduceMotion.matches) return;
-    if (el.classList.contains('price--featured')) return;
     el.classList.add('has-spotlight');
     let raf = 0;
     let cx = '50%';
@@ -224,7 +223,7 @@
   $$('[data-scramble]').forEach(initScramble);
   $$('[data-tilt]').forEach(initTilt);
   $$('[data-dot-tabs]').forEach(initDotTabs);
-  $$('[data-spotlight], .work-card, .project, .estimator, .est-step, .studio__chapter, .contact__aside, .enquiry, .case-feature, .price:not(.price--featured), .faq__item, .channel').forEach(initSpotlight);
+  $$('[data-spotlight], .work-card, .project, .estimator, .est-step, .studio__chapter, .contact__aside, .enquiry, .case-feature, .price, .faq__item, .channel').forEach(initSpotlight);
 
   const total = document.querySelector('[data-estimate-total]');
   if (total && total.dataset.value === undefined) roll(total, total.textContent.trim());

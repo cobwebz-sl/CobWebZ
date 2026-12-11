@@ -1,8 +1,7 @@
 /* =========================================================================
-   PLUME EMBER FLUID FIELD — WebGL Navier-Stokes GPU Fluid Simulation
-   256px velocity grid, 1024px dye grid, vorticity confinement (curl 50),
-   40-step Jacobi pressure solve, thermal burnt-orange & incandescent amber
-   ink ribbons composited smoothly behind the obsidian hero typography.
+   MONOCHROME LIQUID CHROME FLUID FIELD — WebGL Navier-Stokes GPU Fluid
+   Subtle graphite-to-pearl silver wisps trailing behind pure black-and-white
+   editorial typography on the hero canvas.
    ========================================================================= */
 (() => {
   'use strict';
@@ -27,8 +26,8 @@
     forceStrength: 8.5,
     pressureDecay: 0.72,
     threshold: 0.16,
-    edgeSoftness: 0.58,
-    ink: [0.91, 0.36, 0.14],
+    edgeSoftness: 0.62,
+    ink: [0.58, 0.58, 0.58],
   };
 
   const VERT = 'attribute vec2 aPos; varying vec2 vUv; void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }';
@@ -67,12 +66,12 @@
         float d = clamp(length(texture2D(uTexture,vUv).rgb),0.0,1.25);
         float soft = smoothstep(threshold, threshold + softness, d);
         float core = smoothstep(0.62, 1.18, d);
-        vec3 deep = vec3(0.56, 0.14, 0.03);
+        vec3 deep = vec3(0.12, 0.12, 0.12);
         vec3 mid = ink;
-        vec3 hot = vec3(1.0, 0.72, 0.48);
+        vec3 hot = vec3(0.95, 0.95, 0.95);
         vec3 col = mix(deep, mid, smoothstep(0.16, 0.65, d));
-        col = mix(col, hot, core * 0.58);
-        float a = soft * 0.88 * smoothstep(0.0, 0.22, vUv.y);
+        col = mix(col, hot, core * 0.42);
+        float a = soft * 0.46 * smoothstep(0.0, 0.22, vUv.y);
         gl_FragColor = vec4(col * a, a);
       }`,
   };

@@ -16,7 +16,7 @@
   <meta name="description"
     content="Web design in Colombo, Sri Lanka. Websites from LKR 40,000 with free hosting and a domain. Business sites with WhatsApp ordering from LKR 70,000.">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#080808">
+  <meta name="theme-color" content="#000000">
   <!-- SEO: the site's public address. Search for "www.cobwebz.lk" across the project
        (every page, robots.txt, sitemap.xml) and replace it when the domain changes. -->
   <link rel="canonical" href="https://www.cobwebz.lk/">
@@ -315,47 +315,34 @@
     </div>
 
     <!-- ============ HERO ============ -->
-    <section class="hero hero--home" id="overview" aria-labelledby="hero-title">
-      <canvas class="hero__fluid" data-plume-canvas aria-hidden="true"></canvas>
+    <section class="hero hero--home hero--minimal" id="overview" aria-labelledby="hero-title" data-hero-ambient>
       <div class="container-cube hero__inner">
-        <div class="hero__stage">
-          <p class="badge hero__eyebrow" data-hero-step data-scramble><span class="badge__dot" aria-hidden="true"></span>Studio · Colombo</p>
-          <h1 id="hero-title" class="hero__title">
-            <span class="hero__brand" data-hero-brand>CobWebZ</span>
-            <span class="hero__line-one" data-split-words>We build the web</span>
-            <span class="hero__line-two" data-split-words>and keep it <span class="hero__accent">running.</span></span>
-          </h1>
-          <div class="hero__cta-row" data-hero-step>
-            <a href="#contact" class="btn btn--split btn--lg btn--sheen" data-magnetic><span class="btn__pill">Start a project</span><span class="btn__orb" aria-hidden="true">↗</span></a>
-            <a href="work.html" class="btn btn--glass btn--lg">Explore our work</a>
-          </div>
+        <p class="hero__kicker">
+          <span class="hero__dot" aria-hidden="true"></span>
+          <span>Colombo · Sri Lanka</span>
+        </p>
+
+        <h1 id="hero-title" class="hero__title">
+          <span class="hero__line-one">We build the web</span>
+          <span class="hero__line-two">and keep it <span class="hero__accent">running.</span></span>
+        </h1>
+
+        <p class="hero__lead">Custom websites and web applications — built cleanly, hosted reliably.</p>
+
+        <div class="hero__cta-row">
+          <a href="#contact" class="btn btn--primary btn--lg btn--sheen" data-magnetic>Start a project <span aria-hidden="true">↗</span></a>
+          <a href="#work" class="hero__link">Selected work <span aria-hidden="true">↓</span></a>
         </div>
       </div>
+
       <a href="#about" class="scroll-cue" aria-label="Scroll to About us"><i aria-hidden="true"></i></a>
     </section>
 
     <!-- ============ ABOUT ============ -->
-    <section class="section about" id="about" aria-labelledby="about-title">
+    <section class="section about section--light" id="about" aria-label="About CobWebZ">
       <div class="container-cube">
         <div class="about__body">
-          <header class="about__bar reveal">
-            <div class="about__head">
-              <p class="badge"><span class="badge__dot" aria-hidden="true"></span>Studio</p>
-              <h2 id="about-title" class="about__heading">Built <span class="accent">in Colombo.</span></h2>
-            </div>
-            <ul class="about__facts" aria-label="Studio profile">
-              <li><span class="about__fact-label">Focus</span><span class="about__fact-value">Design &amp; Engineering</span></li>
-              <li><span class="about__fact-label">Reach</span><span class="about__fact-value">Sri Lanka &rarr; Worldwide</span></li>
-            </ul>
-          </header>
-
           <p class="about__statement" data-reveal-text>At CobWebZ, we design and build <strong class="about__key">fast, secure, search-ready websites</strong> for businesses in Sri Lanka and beyond. We pair <strong class="about__key">clean, custom design</strong> with <strong class="about__key">careful front-end engineering</strong>, so every site loads quickly, grows with you and holds your audience's attention.</p>
-
-          <footer class="about__foot reveal">
-            <p class="about__sub">Independent web studio pairing sharp visual systems with resilient production infrastructure.</p>
-            <a href="work.html" class="about__cta"><span>Explore our work</span><span class="about__cta-orb"
-                aria-hidden="true">→</span></a>
-          </footer>
         </div>
       </div>
     </section>
@@ -407,7 +394,7 @@
          frames, which sets the scroll speed. All three are concept projects (fictional brands we
          designed and built ourselves); the badge says so. When real client work is added, give
          it the label "Client project" instead. -->
-    <section class="section work" id="work" aria-labelledby="work-title">
+    <section class="section work section--light" id="work" aria-labelledby="work-title">
       <div class="container-cube">
         <header class="section-head reveal">
           <p class="badge"><span class="badge__dot" aria-hidden="true"></span>Selected work</p>
@@ -479,105 +466,121 @@
     </section>
 
     <!-- ============ HOW WE WORK ============ -->
-    <!-- Five steps along one climbing line. On wide screens the intro sits top left and the
-         steps rise from bottom left to top right; the line comes in from the left edge of the
-         screen, dips into step 1 and climbs in an S-curve to each step after it. On narrow
-         screens the steps stack and the line snakes down beside them. initProcess (script.js)
-         builds the line through the markers' real positions and draws it in as you scroll,
-         lighting each step as the line reaches it; on tall wide screens the section holds
-         still while it draws. Without script, every step simply shows. -->
+    <!-- Sticky stacked folder deck (initProcess in script.js): cards lock successively behind
+         their protruding 50px top tabs while earlier cards smoothly recede into recessed scale
+         depth behind the foreground stage; renders as a clean numbered stack on mobile and
+         under reduced motion. -->
     <section class="section process" id="process" aria-labelledby="process-title">
-      <div class="process__pin">
-        <div class="process__orb" aria-hidden="true"></div>
-        <svg class="process__line process__line--glow" aria-hidden="true" focusable="false">
-          <path class="process__glow" pathLength="1" />
-        </svg>
-        <svg class="process__line" aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="process-grad" gradientUnits="userSpaceOnUse">
-              <stop offset="0" class="process__stop-a" />
-              <stop offset="1" class="process__stop-b" />
-            </linearGradient>
-          </defs>
-          <path class="process__guide" />
-          <path class="process__ink" pathLength="1" />
-          <g class="process__tip">
-            <circle class="process__tip-halo" r="13" />
-            <circle class="process__tip-core" r="4.5" />
-          </g>
-        </svg>
+      <div class="container-cube">
+        <header class="section-head reveal">
+          <p class="badge"><span class="badge__dot" aria-hidden="true"></span>Process</p>
+          <h2 id="process-title" class="h-section" data-split-words>How we <span class="accent">work.</span></h2>
+          <p class="section-lead">Five clear stages from your first message to a site that keeps running — stacked so you can see how every milestone locks into the next.</p>
+        </header>
 
-        <div class="container-cube process__stage" data-process>
-          <header class="section-head process__intro reveal">
-            <p class="badge"><span class="badge__dot" aria-hidden="true"></span>Process</p>
-            <h2 id="process-title" class="h-section" data-split-words>How we <span class="accent">work.</span></h2>
-            <p class="section-lead">Five steps from your first message to a site that keeps running. You always know
-              which one we're on, and what comes next.</p>
-            <a href="#contact" class="btn btn--primary btn--lg btn--split process__cta" data-magnetic><span
-                class="btn__pill">Start your project</span><span class="btn__orb" aria-hidden="true">→</span></a>
-          </header>
-
-          <ol class="process__steps">
-            <li class="process__step">
-              <span class="process__node" aria-hidden="true"><i></i></span>
-              <span class="process__num" aria-hidden="true">01</span>
-              <h3 class="process__title">Discovery</h3>
-              <p class="process__text">We learn how your business works, who the site is for and what it has to do.</p>
-              <ul class="process__out" aria-label="What you get">
+        <ol class="process-deck" data-process-deck>
+          <li class="process-card" style="--i: 0" data-process-card="0">
+            <button type="button" class="process-card__tab" data-process-tab="0" aria-label="Jump to stage 01 Discovery">
+              <span class="process-card__tab-left">
+                <span class="process-card__tab-num">01</span>
+                <span class="process-card__tab-name">Discovery</span>
+              </span>
+              <span class="process-card__tab-meta">Scope &amp; fixed quote</span>
+            </button>
+            <div class="process-card__body">
+              <h3 class="process-card__title">Discovery <span class="process-card__accent">&amp; Scope</span></h3>
+              <ul class="process-card__specs" aria-label="What you get">
                 <li>Discovery call</li>
                 <li>Scope &amp; sitemap</li>
-                <li>A fixed, written quote</li>
+                <li>Fixed written quote</li>
               </ul>
-            </li>
-            <li class="process__step">
-              <span class="process__node" aria-hidden="true"><i></i></span>
-              <span class="process__num" aria-hidden="true">02</span>
-              <h3 class="process__title">Design</h3>
-              <p class="process__text">We set the visual direction and map the experience, page by page, on mobile and
-                desktop.</p>
-              <ul class="process__out" aria-label="What you get">
+              <p class="process-card__text">We learn how your business works, map out every required page and feature, and lock in deliverables and cost before a single line of code is written.</p>
+            </div>
+          </li>
+
+          <li class="process-card" style="--i: 1" data-process-card="1">
+            <button type="button" class="process-card__tab" data-process-tab="1" aria-label="Jump to stage 02 Design">
+              <span class="process-card__tab-left">
+                <span class="process-card__tab-num">02</span>
+                <span class="process-card__tab-name">Design</span>
+              </span>
+              <span class="process-card__tab-meta">Art direction &amp; UX</span>
+            </button>
+            <div class="process-card__body">
+              <h3 class="process-card__title">Interface <span class="process-card__accent">Design</span></h3>
+              <ul class="process-card__specs" aria-label="What you get">
                 <li>Visual direction</li>
-                <li>Page layouts &amp; user flows</li>
-                <li>Your sign-off before we build</li>
+                <li>Typography &amp; palette</li>
+                <li>Mobile + desktop flows</li>
+                <li>Design sign-off</li>
               </ul>
-            </li>
-            <li class="process__step">
-              <span class="process__node" aria-hidden="true"><i></i></span>
-              <span class="process__num" aria-hidden="true">03</span>
-              <h3 class="process__title">Development</h3>
-              <p class="process__text">We hand-code the site and build its features: HTML, CSS and JavaScript, plus
-                Django or PHP where it needs a back end.</p>
-              <ul class="process__out" aria-label="What you get">
-                <li>Responsive front end</li>
-                <li>Back end &amp; admin (web apps)</li>
-                <li>Staging to review on</li>
+              <p class="process-card__text">Clean typography, stark hierarchy, and responsive page layouts designed directly around your visitors — reviewed screen by screen before engineering starts.</p>
+            </div>
+          </li>
+
+          <li class="process-card" style="--i: 2" data-process-card="2">
+            <button type="button" class="process-card__tab" data-process-tab="2" aria-label="Jump to stage 03 Development">
+              <span class="process-card__tab-left">
+                <span class="process-card__tab-num">03</span>
+                <span class="process-card__tab-name">Development</span>
+              </span>
+              <span class="process-card__tab-meta">Front end &amp; Django / PHP</span>
+            </button>
+            <div class="process-card__body">
+              <h3 class="process-card__title">Full-Stack <span class="process-card__accent">Development</span></h3>
+              <ul class="process-card__specs" aria-label="What you get">
+                <li>Semantic HTML &amp; CSS</li>
+                <li>Django or PHP back end</li>
+                <li>MySQL database</li>
+                <li>Staging link</li>
               </ul>
-            </li>
-            <li class="process__step">
-              <span class="process__node" aria-hidden="true"><i></i></span>
-              <span class="process__num" aria-hidden="true">04</span>
-              <h3 class="process__title">Testing &amp; Launch</h3>
-              <p class="process__text">We test on phones, tablets and desktops, tune speed and accessibility, then go
-                live on your domain.</p>
-              <ul class="process__out" aria-label="What you get">
-                <li>Cross-device testing</li>
-                <li>Speed &amp; SEO checks</li>
-                <li>Domain, SSL &amp; go-live</li>
+              <p class="process-card__text">Hand-coded semantic front ends built without template bloat, paired with Python/Django or PHP + MySQL whenever your project needs logins, bookings, or admin dashboards.</p>
+            </div>
+          </li>
+
+          <li class="process-card" style="--i: 3" data-process-card="3">
+            <button type="button" class="process-card__tab" data-process-tab="3" aria-label="Jump to stage 04 Testing and Launch">
+              <span class="process-card__tab-left">
+                <span class="process-card__tab-num">04</span>
+                <span class="process-card__tab-name">Testing &amp; Launch</span>
+              </span>
+              <span class="process-card__tab-meta">QA, edge &amp; SSL deploy</span>
+            </button>
+            <div class="process-card__body">
+              <h3 class="process-card__title">Testing <span class="process-card__accent">&amp; Launch</span></h3>
+              <ul class="process-card__specs" aria-label="What you get">
+                <li>Cross-device QA</li>
+                <li>Technical SEO</li>
+                <li>Cloudflare / Docker</li>
+                <li>Domain &amp; SSL</li>
               </ul>
-            </li>
-            <li class="process__step">
-              <span class="process__node" aria-hidden="true"><i></i></span>
-              <span class="process__num" aria-hidden="true">05</span>
-              <h3 class="process__title">Support</h3>
-              <p class="process__text">After launch we keep it running: updates, backups, content changes or full
-                infrastructure care.</p>
-              <ul class="process__out" aria-label="What you get">
-                <li>Maintenance from LKR&nbsp;5,000/mo</li>
-                <li>Content updates on request</li>
+              <p class="process-card__text">Every breakpoint, form validation state, and speed metric is verified across browsers — then deployed cleanly to Cloudflare edge or hardened Docker servers under your domain.</p>
+            </div>
+          </li>
+
+          <li class="process-card" style="--i: 4" data-process-card="4">
+            <button type="button" class="process-card__tab" data-process-tab="4" aria-label="Jump to stage 05 Support">
+              <span class="process-card__tab-left">
+                <span class="process-card__tab-num">05</span>
+                <span class="process-card__tab-name">Support</span>
+              </span>
+              <span class="process-card__tab-meta">From LKR 5,000 / mo</span>
+            </button>
+            <div class="process-card__body">
+              <h3 class="process-card__title">Ongoing <span class="process-card__accent">Support</span></h3>
+              <ul class="process-card__specs" aria-label="What you get">
+                <li>Maintenance LKR 5,000/mo</li>
+                <li>Automated backups</li>
+                <li>Security patches</li>
+                <li>Content updates</li>
               </ul>
-            </li>
-          </ol>
-        </div>
+              <div class="process-card__foot">
+                <p class="process-card__text">Long after launch day we look after uptime, backups, updates, and requested edits — so your site stays fast, safe, and effortless to own.</p>
+                <a href="#contact" class="btn btn--primary btn--lg process-card__cta" data-magnetic>Start a project <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -590,7 +593,7 @@
          script, or with reduced motion, everything simply shows. The founder card is filled
          from CUBE_CONFIG.founder and stays hidden until a name is set there, so no one is
          invented. -->
-    <section class="section studio" id="studio" aria-labelledby="studio-title" data-studio>
+    <section class="section studio section--light" id="studio" aria-labelledby="studio-title" data-studio>
       <div class="container-cube">
         <div class="studio__layout">
           <div class="studio__aside">
@@ -696,24 +699,18 @@
          built from these cards. -->
     <section class="section pricing" id="pricing" aria-labelledby="pricing-title">
       <div class="container-cube">
-        <header class="section-head reveal">
-          <p class="badge"><span class="badge__dot" aria-hidden="true"></span>Pricing</p>
-          <h2 id="pricing-title" class="h-section" data-split-words>Simple, <span class="accent">transparent</span>
-            pricing.</h2>
-          <p class="section-lead">Every project starts with a discovery call and a fixed, written quote. Prices below
-            are starting points.</p>
+        <header class="section-head pricing__head reveal">
+          <h2 id="pricing-title" class="pricing__backdrop">Pricing</h2>
         </header>
 
         <div class="price-grid">
           <article class="card price reveal" data-package="Static Website">
-            <div class="price__top">
-              <span class="bento-num" aria-hidden="true">01</span>
+            <div class="price__head-block">
+              <p class="price__price"><span class="price__currency">LKR</span> <span class="price__amount">40,000</span></p>
+              <h3 class="price__name">Static Website</h3>
+              <p class="price__note">One-time · free hosting</p>
+              <p class="price__desc">Best for portfolios. A fast, polished site that makes a great first impression.</p>
             </div>
-            <h3 class="price__name">Static Website</h3>
-            <p class="price__desc">Best for portfolios. A fast, polished site that makes a great first impression.</p>
-            <p class="price__price"><span class="price__currency">LKR</span> <span class="price__amount">40,000</span>
-            </p>
-            <p class="price__note">One-time · free hosting</p>
             <ul class="price__list">
               <li>Up to 5 custom-designed pages</li>
               <li>Looks sharp on every phone and screen</li>
@@ -722,20 +719,18 @@
               <li>WhatsApp contact form (free)</li>
               <li>Built to be found on Google</li>
             </ul>
-            <a href="#estimate" class="btn btn--light btn--lg btn--block" data-select-package="Static Website">Get
+            <a href="#estimate" class="btn btn--glass btn--lg btn--block" data-select-package="Static Website">Get
               started</a>
           </article>
 
           <article class="card price reveal" data-package="Business Website">
-            <div class="price__top">
-              <span class="bento-num" aria-hidden="true">02</span>
+            <div class="price__head-block">
+              <p class="price__price"><span class="price__currency">LKR</span> <span class="price__amount">70,000</span></p>
+              <h3 class="price__name">Business Website</h3>
+              <p class="price__note">One-time · free hosting</p>
+              <p class="price__desc">Best for growing businesses. Share news and offers yourself, and win more customers.
+              </p>
             </div>
-            <h3 class="price__name">Business Website</h3>
-            <p class="price__desc">Best for growing businesses. Share news and offers yourself, and win more customers.
-            </p>
-            <p class="price__price"><span class="price__currency">LKR</span> <span class="price__amount">70,000</span>
-            </p>
-            <p class="price__note">One-time · free hosting</p>
             <ul class="price__list">
               <li>Up to 8 custom-designed pages</li>
               <li>Update text, photos and posts yourself</li>
@@ -746,20 +741,20 @@
               <li>Your own domain (1 year) + SSL included</li>
               <li>WhatsApp contact form (free)</li>
             </ul>
-            <a href="#estimate" class="btn btn--primary btn--lg btn--block" data-select-package="Business Website">Get
+            <a href="#estimate" class="btn btn--glass btn--lg btn--block" data-select-package="Business Website">Get
               started</a>
           </article>
 
           <article class="card price price--featured reveal" data-package="Web Application">
-            <div class="price__top">
-              <span class="bento-num" aria-hidden="true">03</span>
-              <span class="price__tag">Most popular</span>
+            <div class="price__head-block">
+              <div class="price__top">
+                <p class="price__price"><span class="price__currency">LKR</span> <span class="price__amount">120,000</span></p>
+                <span class="price__tag">Most popular</span>
+              </div>
+              <h3 class="price__name">Web Application</h3>
+              <p class="price__note">One-time · hosting LKR 5,000 / mo</p>
+              <p class="price__desc">Best for stores, bookings and member areas. Run your business online.</p>
             </div>
-            <h3 class="price__name">Web Application</h3>
-            <p class="price__desc">Best for stores, bookings and member areas. Run your business online.</p>
-            <p class="price__price"><span class="price__currency">LKR</span> <span class="price__amount">120,000</span>
-            </p>
-            <p class="price__note">One-time · hosting LKR 5,000 / mo</p>
             <ul class="price__list">
               <li>Online store, bookings or a custom feature</li>
               <li>Customer logins and accounts</li>
@@ -774,6 +769,8 @@
               started</a>
           </article>
         </div>
+
+        <p class="section-lead pricing__caption reveal">Simple, transparent pricing — every project starts with a discovery call and a fixed, written quote.</p>
 
         <!-- ESTIMATOR. Every price is read from the text on this page by script.js (initEstimator),
              so edit a price here and the totals follow:
@@ -1054,7 +1051,7 @@
     <!-- ============ TESTIMONIALS ============ -->
     <!-- Shows only real reviews: it stays hidden until CUBE_CONFIG.testimonials in script.js has
          at least one entry. Never add a review a client didn't write and agree to share. -->
-    <section class="section testimonials" id="testimonials" aria-labelledby="testimonials-title" data-testimonials
+    <section class="section testimonials section--light" id="testimonials" aria-labelledby="testimonials-title" data-testimonials
       hidden>
       <div class="container-cube">
         <header class="section-head reveal">
@@ -1073,7 +1070,7 @@
          one row open at a time. The row numbers and the round +/× icons come from style.css.
          The FAQPage structured data in <head> repeats these questions and answers word for word:
          change one, change the other. Keep the prices in step with the Pricing cards. -->
-    <section class="section faq" id="faq" aria-labelledby="faq-title">
+    <section class="section faq section--light" id="faq" aria-labelledby="faq-title">
       <div class="container-cube">
         <header class="section-head reveal">
           <p class="badge"><span class="badge__dot" aria-hidden="true"></span>FAQ</p>
@@ -1435,7 +1432,7 @@
   </main>
 
   <!-- ============ FOOTER ============ -->
-  <footer class="footer">
+  <footer class="footer section--light">
     <div class="container-cube footer__inner">
       <div class="footer__brand">
         <a href="#overview" class="footer__logo" aria-label="CobWebZ — back to top">
@@ -1508,7 +1505,6 @@
   <script id="gsap-scrolltrigger" src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"
     integrity="sha384-H2WL1iy/jKQQ7MTHU2hskZKNHTYWWD/KgKE1vCNnaWY8An2ESTh23KN/fTp8XS3j" crossorigin="anonymous"
     defer></script>
-  <script src="plume-fluid.js" defer></script>
   <script src="lenis.min.js"></script>
   <script src="originkit.js"></script>
   <script src="script.js"></script>
